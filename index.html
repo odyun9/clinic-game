@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>準時的診所</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: sticky clock bar on top; below it the clinic floor in three zones
+   (候診區 → 診間 → 針灸區), stacked on phones, two columns on wide screens. */
+:root {
+  --bg: #e6efea; --surface: #f6faf8; --ink: #16302b; --muted: #55706a; --line: #c3d3cc;
+  --jade: #1c6b58; --jade-ink: #ffffff; --jade-soft: #d3e7df;
+  --amber: #a85f00; --amber-soft: #f6e6c8;
+  --cinnabar: #b93424; --cinnabar-soft: #f7d9d3;
+  --doctor: #2c4d86; --doctor-ink: #ffffff;
+  --display: "LXGW WenKai TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", serif;
+  --body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1a17; --surface: #172622; --ink: #e2efe9; --muted: #94aba3; --line: #2d443d;
+    --jade: #56b89f; --jade-ink: #06231c; --jade-soft: #1e3a33;
+    --amber: #f0a840; --amber-soft: #3b2d12;
+    --cinnabar: #ff8573; --cinnabar-soft: #45201b;
+    --doctor: #9bbaf0; --doctor-ink: #0c1c38;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1a17; --surface: #172622; --ink: #e2efe9; --muted: #94aba3; --line: #2d443d;
+  --jade: #56b89f; --jade-ink: #06231c; --jade-soft: #1e3a33;
+  --amber: #f0a840; --amber-soft: #3b2d12;
+  --cinnabar: #ff8573; --cinnabar-soft: #45201b;
+  --doctor: #9bbaf0; --doctor-ink: #0c1c38;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 32px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+#app { max-width: 980px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.25; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--doctor); outline-offset: 2px; }
+.btn {
+  min-height: 48px; padding: 8px 18px; border-radius: 999px; border: 2px solid var(--jade);
+  background: var(--jade); color: var(--jade-ink); font-weight: 700;
+}
+.btn.ghost { background: transparent; color: var(--jade); }
+.btn.urgent { background: var(--cinnabar); border-color: var(--cinnabar); color: var(--surface); }
+.btn.small { min-height: 44px; padding: 6px 14px; font-size: 15px; }
+
+/* ---------- intro / result ---------- */
+.sheet { padding-block: 28px; display: grid; gap: 22px; max-width: 620px; margin: 0 auto; }
+.sheet h1 { font-size: clamp(34px, 9vw, 52px); letter-spacing: .04em; }
+.kicker { color: var(--jade); font-weight: 700; letter-spacing: .14em; font-size: 14px; }
+.lead { font-size: 18px; color: var(--muted); }
+.duties { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+.duties li { display: grid; grid-template-columns: 5.2em 1fr; gap: 12px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.duties b { font-family: var(--display); font-size: 21px; color: var(--jade); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.fine { font-size: 14px; color: var(--muted); }
+.who { display: grid; gap: 6px; }
+.who label { font-weight: 700; }
+.who input { font: inherit; font-size: 18px; min-height: 48px; padding: 8px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; max-width: 280px; box-sizing: border-box; }
+.who input:focus-visible { outline: 3px solid var(--doctor); outline-offset: 2px; }
+.role { font-weight: 700; color: var(--jade); }
+.score { font-family: var(--display); font-size: 44px; font-variant-numeric: tabular-nums; }
+.score small { font-size: 20px; color: var(--muted); }
+table.recap { width: 100%; border-collapse: collapse; font-size: 16px; }
+.recap th, .recap td { padding: 9px 6px; border-bottom: 1px solid var(--line); text-align: center; }
+.recap th:first-child, .recap td:first-child { text-align: left; }
+.recap th { font-size: 13px; color: var(--muted); font-weight: 500; }
+.ok { color: var(--jade); font-weight: 700; } .no { color: var(--muted); } .reader dd.bad { color: var(--cinnabar); }
+.takeaway { background: var(--jade-soft); border-radius: var(--r); padding: 16px 18px; }
+
+/* ---------- game ---------- */
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  display: flex; align-items: center; gap: 12px; padding-block: 10px; border-bottom: 2px solid var(--ink);
+}
+.clock { font-family: var(--display); font-size: 38px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.bar .meta { flex: 1; min-width: 0; font-size: 14px; color: var(--muted); line-height: 1.3; }
+.bar .meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.hint { margin-block: 12px; padding: 12px 16px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); font-weight: 500; min-height: 52px; display: flex; align-items: center; }
+.hint.alert { background: var(--cinnabar-soft); border-color: var(--cinnabar); }
+.floor { display: grid; gap: 18px; }
+@media (min-width: 760px) { .floor { grid-template-columns: 1fr 1fr; align-items: start; } .zone.beds { grid-column: 2; grid-row: 1 / span 2; } }
+.zone h2 { font-size: 22px; display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.zone h2 span { font-family: var(--body); font-size: 13px; color: var(--muted); font-weight: 400; }
+.list { display: grid; gap: 8px; }
+.pt { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; min-height: 68px; }
+.pt.new { border-color: var(--doctor); border-width: 2px; }
+.pt.upcoming { background: transparent; border-style: dashed; color: var(--muted); min-height: 48px; font-size: 15px; }
+.ava { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--jade-soft); color: var(--jade); font-family: var(--display); font-size: 22px; font-weight: 700; }
+.ava.doc { background: var(--doctor); color: var(--doctor-ink); font-size: 18px; }
+.pt .who { flex: 1; min-width: 0; line-height: 1.3; }
+.pt .who small { display: block; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); font-size: 15px; padding: 10px 2px; }
+.room { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; display: grid; gap: 10px; min-height: 92px; }
+.room.away { border-style: dashed; background: transparent; }
+.room .line { display: flex; align-items: center; gap: 12px; }
+.track { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.track i { display: block; height: 100%; width: 0; background: var(--doctor); }
+.bedgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bed { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 6px 10px; display: grid; gap: 6px; justify-items: center; text-align: center; min-height: 208px; align-content: start; }
+.bed .no { font-family: var(--display); font-size: 17px; color: var(--muted); font-weight: 400; }
+.bed .name { font-weight: 700; font-size: 16px; line-height: 1.2; }
+.bed .state { font-size: 13px; color: var(--muted); line-height: 1.3; }
+.bed.free { border-style: dashed; background: transparent; }
+.bed.ready { border-color: var(--cinnabar); background: var(--cinnabar-soft); }
+.bed.ready .state { color: var(--cinnabar); font-weight: 700; }
+.ring { --p: 0; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--amber) calc(var(--p) * 1turn), var(--line) 0); }
+.ring b { width: 52px; height: 52px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-family: var(--display); font-size: 24px; font-variant-numeric: tabular-nums; }
+.bed .ava.doc { width: 52px; height: 52px; margin-block: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .bed.ready { animation: pulse 1s ease-in-out infinite alternate; }
+  @keyframes pulse { to { box-shadow: 0 0 0 4px var(--cinnabar-soft); } }
+  .wrong { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+}
+
+/* ---------- modal / toast ---------- */
+.veil { position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, var(--ink) 55%, transparent); display: grid; place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); overflow-y: auto; }
+.dialog { background: var(--surface); color: var(--ink); border-radius: 20px; padding: 22px 18px; width: 100%; max-width: 460px; display: grid; gap: 14px; }
+.dialog h3 { font-size: 24px; }
+.say { background: var(--jade-soft); border-radius: 14px 14px 14px 2px; padding: 12px 14px; }
+/* ---------- doctor mode ---------- */
+.sheet h2 { font-size: 26px; }
+.shifts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.shifts.two { grid-template-columns: repeat(2, 1fr); }
+.shift { min-height: 64px; border-radius: var(--r); border: 2px solid var(--line); background: var(--surface); display: grid; place-content: center; justify-items: center; gap: 2px; }
+.shift b { font-family: var(--display); font-size: 22px; }
+.shift small { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.shift[aria-pressed="true"] { border-color: var(--jade); background: var(--jade-soft); }
+.shift[aria-pressed="true"] small { color: var(--jade); font-weight: 700; }
+.mode { display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+.btn:disabled { opacity: .45; cursor: default; }
+.case { display: grid; gap: 16px; max-width: 620px; margin: 0 auto; padding-block: 18px; }
+.case h1 { font-size: clamp(30px, 8vw, 44px); }
+.case h2 { font-size: 23px; }
+.note { font-size: 15px; color: var(--muted); }
+.assess { margin: 0; padding: 12px 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); display: grid; gap: 4px; }
+.assess.bad { border-color: var(--cinnabar); background: var(--cinnabar-soft); }
+.exams { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.exam { display: grid; grid-template-columns: 1.6em 1fr; gap: 8px; align-items: center; text-align: left; min-height: 64px; padding: 8px 12px; border-radius: var(--r); border: 2px solid var(--jade); background: var(--surface); font-size: 15px; line-height: 1.35; }
+.exam b { font-family: var(--display); font-size: 26px; color: var(--jade); }
+.exam.open { border: 1px solid var(--line); }
+@media (max-width: 330px) { .exams { grid-template-columns: 1fr; } }
+.sched { margin-bottom: 6px; }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; margin-bottom: 14px; }
+.slot { display: grid; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; line-height: 1.3; }
+.slot b { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); font-weight: 500; }
+.slot small { font-size: 12px; color: var(--muted); min-height: 1.3em; }
+.slot.empty { border-style: dashed; background: transparent; color: var(--jade); font-weight: 700; }
+.slot.done { opacity: .55; }
+.slot.missed { border-color: var(--cinnabar); }
+.slot.missed small { color: var(--cinnabar); font-weight: 700; }
+.slot.now { border-color: var(--doctor); border-width: 2px; }
+.slot.lv1 { border-color: var(--amber); background: var(--amber-soft); }
+.slot.lv2 { border-color: var(--cinnabar); background: var(--cinnabar-soft); }
+.case .slots { margin-bottom: 0; }
+.case .hint { margin-block: 0; }
+.cardbtn { display: flex; align-items: center; gap: 12px; text-align: left; min-height: 52px; padding: 8px 14px; border-radius: var(--r); border: 2px dashed var(--doctor); background: var(--surface); }
+.cardbtn b { flex: none; background: var(--doctor); color: var(--doctor-ink); border-radius: 6px; padding: 4px 10px; font-size: 14px; letter-spacing: .1em; }
+.cardbtn.ok { border: 1px solid var(--line); color: var(--muted); cursor: default; }
+.cardbtn.ok b { background: var(--jade); color: var(--jade-ink); }
+.nurse { font-size: 15px; padding: 8px 12px; border-radius: 10px; background: var(--jade-soft); }
+.nurse.busy { background: var(--amber-soft); font-weight: 700; }
+#dleft.over { color: var(--cinnabar); font-weight: 700; }
+.assess .stars { color: var(--amber); letter-spacing: .1em; }
+.plain { margin: 0; padding-left: 1.2em; font-size: 15px; }
+.pt.lv1 { border-color: var(--amber); background: var(--amber-soft); }
+.pt.lv2 { border-color: var(--cinnabar); background: var(--cinnabar-soft); }
+.pt em { font-style: normal; font-weight: 700; }
+.pt.lv1 em { color: var(--amber); } .pt.lv2 em { color: var(--cinnabar); }
+.recap .minus { color: var(--cinnabar); font-weight: 700; }
+.figure { display: grid; justify-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; }
+.figure svg { width: min(100%, 330px); height: auto; touch-action: manipulation; }
+.figure .body circle, .figure .body rect { fill: var(--jade-soft); }
+.figure .body line { stroke: var(--jade-soft); stroke-width: 20; stroke-linecap: round; }
+.figure .body line.leg { stroke-width: 26; }
+.spot { cursor: pointer; }
+.spot .hit { fill: transparent; }
+.spot .dot { fill: var(--surface); stroke: var(--cinnabar); stroke-width: 3; }
+.spot.on { cursor: default; }
+.spot.on .dot { fill: var(--doctor); stroke: var(--doctor); }
+.arealabel { fill: var(--ink); font-size: 14px; font-weight: 700; font-family: var(--body); }
+.toggles.three { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.toggles.three .toggle { font-size: 21px; }
+.toggles.three .toggle small { font-size: 12px; }
+.title { font-family: var(--display); font-size: 24px; color: var(--jade); }
+.board { display: grid; gap: 12px; }
+.board h2 { font-size: 22px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); font-weight: 700; }
+.tab[aria-pressed="true"] { border-color: var(--jade); background: var(--jade-soft); color: var(--jade); }
+table.rank { width: 100%; border-collapse: collapse; font-size: 16px; }
+.rank th, .rank td { padding: 9px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; }
+.rank th { font-size: 13px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.rank td.s { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rank td.no { font-family: var(--display); font-weight: 700; width: 2.2em; color: var(--muted); }
+.rank tr.top td.no { color: var(--amber); }
+.rank tr.me td { background: var(--jade-soft); }
+.rank .lvl { color: var(--amber); letter-spacing: .06em; white-space: nowrap; }
+.rank small { display: block; color: var(--muted); font-size: 13px; }
+.myrank { font-weight: 700; font-size: 18px; }
+.notes li b { margin-right: 8px; }
+.pin.mark { border-style: dashed; border-color: var(--cinnabar); background: radial-gradient(circle, var(--cinnabar) 0 4px, transparent 5px), var(--surface); }
+.pin.patchon { border-style: solid; border-color: var(--amber); background: var(--amber-soft); color: var(--amber); font-size: 14px; }
+.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.toggle { min-height: 84px; border-radius: var(--r); border: 2px solid var(--line); background: var(--surface); font-family: var(--display); font-size: 26px; display: grid; place-content: center; justify-items: center; }
+.toggle small { font-family: var(--body); font-size: 14px; color: var(--muted); }
+.toggle[aria-pressed="true"] { border-color: var(--jade); background: var(--jade-soft); }
+.toggle[aria-pressed="true"] small { color: var(--jade); font-weight: 700; }
+.arearow { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.arearow.rel { border-color: var(--jade); }
+.arearow .nm { flex: 1; min-width: 0; font-weight: 500; line-height: 1.3; }
+.arearow .nm small { display: block; color: var(--jade); font-size: 13px; }
+.arearow output { width: 2ch; text-align: center; font-family: var(--display); font-size: 26px; font-variant-numeric: tabular-nums; }
+.step { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--jade); background: transparent; color: var(--jade); font-size: 24px; font-weight: 700; line-height: 1; }
+.step:disabled { opacity: .3; cursor: default; }
+.tally { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin: 0; align-items: baseline; }
+.tally dt { color: var(--muted); }
+.tally dd { margin: 0; font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+.tally .stars { color: var(--amber); letter-spacing: .12em; font-size: 24px; line-height: 1; }
+.notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.notes li { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+/* 護理師拔針：一針一顆按鈕 */
+.needles { display: grid; gap: 10px; }
+.needles > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.needles > div > span:first-child { width: 3.2em; font-weight: 700; }
+.pin { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--doctor); background: radial-gradient(circle, var(--doctor) 0 5px, transparent 6px), var(--surface); display: grid; place-items: center; }
+.pin.out { border-style: dashed; border-color: var(--line); background: transparent; color: var(--jade); font-weight: 700; }
+.reader { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--bg); }
+.card { flex: none; width: 124px; aspect-ratio: 1.58; border-radius: 9px; background: var(--doctor); color: var(--doctor-ink); padding: 9px 11px; display: flex; flex-direction: column; justify-content: space-between; }
+.card span { font-size: 13px; letter-spacing: .12em; }
+.card b { font-family: var(--display); font-size: 20px; }
+.reader dl { flex: 1; min-width: 150px; margin: 0; display: grid; gap: 6px; font-size: 15px; }
+.reader dl div { display: flex; gap: 10px; justify-content: space-between; }
+.reader dt { color: var(--muted); }
+.reader dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; min-height: 52px; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); display: flex; gap: 12px; align-items: center; }
+.opt time { font-variant-numeric: tabular-nums; font-weight: 700; flex: none; }
+.opt small { color: var(--muted); margin-left: auto; font-size: 14px; }
+.opt.right { border-color: var(--jade); background: var(--jade-soft); }
+.opt.miss { border-color: var(--cinnabar); background: var(--cinnabar-soft); }
+.opt:disabled { cursor: default; color: inherit; }
+.verdict { font-weight: 700; } .verdict.good { color: var(--jade); } .verdict.bad { color: var(--cinnabar); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 30; max-width: min(92vw, 460px);
+  background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-size: 16px; text-align: center; }
+</style>
+
+<div id="app"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+let START = 0;
+const NEEDLE_MIN = 3, RETAIN_MIN = 10, GRACE = 3;
+const BED_NAMES = ['一床', '二床', '三床'];
+// 三伏貼／三九貼依實際月份切換：11–2 月是冬季三九貼，5–9 月是夏季三伏貼，其他月份遊戲裡不會出現
+const PATCH = (() => {
+  const m = new Date().getMonth() + 1;
+  if (m >= 11 || m <= 2) return { name: '三九貼', when: '冬天', why: '三九是一年裡最冷的時候，這時候敷貼可以溫養陽氣' };
+  if (m >= 5 && m <= 9) return { name: '三伏貼', when: '夏天', why: '三伏是一年裡最熱的時候，趁陽氣最旺來調理體質' };
+  return null;
+})();
+// 結算稱號：依拿到的星星比例（暫定門檻 90%／70%／45%）
+const NURSE_TITLES = ['金牌護理師', '可靠的護理師', '漸入佳境的新人', '實習第一天'], DOC_TITLES = ['妙手回春', '仁心仁術', '漸入佳境', '菜鳥醫師'];
+const rankTitle = (ratio, names) => ratio >= 0.9 ? names[0] : ratio >= 0.7 ? names[1] : ratio >= 0.45 ? names[2] : names[3];
+// 敷貼前，患者可能會問的問題（暫用一般常識，之後換成診所的衛教內容）
+// 依診所三伏貼／三九貼衛教單整理。說明時隨機抽 3 題
+const PATCH_INFO = '又稱天灸，是結合節氣與穴位的中醫預防療法。把溫經散寒的藥餅貼在穴位上，藥力經皮膚滲入經絡，調節臟腑、提升抵抗力，減少疾病發作。';
+const PATCH_FOR = '呼吸道困擾（過敏性鼻炎、氣喘、久咳、經常感冒）、消化與腸胃（腸胃敏感、容易腹瀉、胃口不佳）、體質與循環（手腳冰冷、宮寒、易水腫、異位性皮膚炎）、活力與疼痛（易疲勞、頭暈、筋骨痠痛、夜尿頻尿）';
+const PATCH_Q = !PATCH ? [] : [
+  { q: '「這個健保有給付嗎？」', o: ['健保全額給付，不用錢', PATCH.name + '是自費項目，費用我先跟你說明', '先貼再說，費用之後再看'], a: 1,
+    x: PATCH.name + '是自費項目，要先讓患者知道費用，由他決定要不要做。' },
+  { q: '「' + PATCH.name + '到底是什麼？」', o: ['一種退燒用的涼感貼布', '止痛藥膏，貼了馬上就不痛', '又稱天灸，把溫經散寒的藥餅貼在穴位上，藥力經皮膚進入經絡，調節臟腑、提升抵抗力'], a: 2,
+    x: PATCH.name + PATCH_INFO },
+  { q: '「藥餅裡面是什麼？」', o: ['薄荷和冰片，貼起來涼涼的', '醫師依臨床經驗調配的溫性藥材，主要有細辛、麻黃、乾薑、白芥子、艾葉、炮附子', '跟一般藥局買的痠痛貼布一樣'], a: 1,
+    x: '藥餅以溫經散寒的藥材為主，所以貼上去會有溫熱感。' },
+  { q: '「為什麼要挑現在貼？」', o: [PATCH.why, '因為現在診所人比較少', '其實什麼時候貼都一樣'], a: 0,
+    x: PATCH.why + '。敷貼是結合節氣的療法，所以會配合季節安排。' },
+  { q: '「我是第一次貼，要貼多久？」', o: ['越久越有效，最好貼到隔天', '第一次先觀察皮膚反應：成人不超過一小時、幼童不超過 30 分鐘；沒有不舒服再延長，但成人最好不超過 2 小時、幼童不超過 1 小時', '貼五分鐘就可以了'], a: 1,
+    x: '首次敷貼要先觀察皮膚反應。沒有任何不適可以再延長時間，實際時間以醫囑為主。' },
+  { q: '「貼了之後又癢又熱，怎麼辦？」', o: ['溫熱、癢、刺刺的是正常反應，可以輕拍減輕；如果頭暈、噁心或起水泡，就提早撕下，用棉棒沾溫水擦拭', '再不舒服都要忍到時間到', '抓一抓、用熱毛巾敷就好'], a: 0,
+    x: '藥效發揮時皮膚會溫熱、搔癢、刺刺的，屬於正常反應。真的不舒服就提早撕下並擦拭乾淨，下次回診時告訴醫護人員。' },
+  { q: '「貼一次，我的毛病就會好嗎？」', o: ['貼一次就能根治', '一次不會好。夏天三伏、冬天三九，再加上內科調理，才是完整療程；至少連續敷貼三年以上，約八成會有明顯改善', '沒效的話可以退費'], a: 1,
+    x: '研究也顯示三伏貼加三九貼連續三年，可以明顯改善過敏性鼻炎與氣喘。敷貼期間建議間隔 7 到 10 天回診一次。效果仍會因人而異。' },
+  { q: '「貼的這段期間，生活上要注意什麼？」', o: ['多運動流汗，藥效比較好', '避免曬太陽和流汗、洗澡水溫別太熱也別泡溫泉，少吃冰冷辛辣油炸，作息規律、多喝溫水', '沒什麼要注意的'], a: 1,
+    x: '流汗和太熱的水都會增加皮膚刺激。飲食忌寒涼冰冷、辛辣、油炸；作息規律少熬夜，多喝溫水幫助代謝。' },
+  { q: '「除了鼻子過敏，還有誰適合貼？」', o: ['只有小孩子可以貼', '只能用來治感冒發燒', '腸胃敏感、手腳冰冷、宮寒經痛、筋骨痠痛、容易疲勞的人，也可以用來調理體質'], a: 2,
+    x: '適合的對象包括' + PATCH_FOR + '。' },
+  { q: '「我的體質比較特殊，也可以貼嗎？」', o: ['每個人都一樣，直接貼就好', '先讓醫師評估適不適合，以及要貼幾次、每次貼多久', '特殊體質的人不能看中醫'], a: 1,
+    x: '有特殊體質或身體狀況，要先由醫師評估敷貼次數和時間。' },
+];
+// 各診次的患者。at: 預約時段距開診幾分鐘；walkin: 沒有預約的現場患者
+// needles: 各部位下針數。到診時間每局隨機（見 newGame）。針灸：內科約 2：1
+const NURSE_ROSTER = {
+  am: [
+    { n: '陳伯伯', s: '陳', c: '膝蓋退化痠痛', at: 0, consult: 4, kind: 'acu', med: true, rxNo: 3, needles: [['膝蓋', 3], ['小腿', 2]] },
+    { n: '吳阿嬤', s: '吳', c: '手腳冰冷', at: 7, consult: 4, kind: 'med', med: true, rxNo: 4, patch: PATCH && [['背部', 2], ['腹部', 2]] },
+    { n: '劉先生', s: '劉', c: '頭痛', at: 14, consult: 3, kind: 'acu', med: false, needles: [['頭部', 2], ['手', 2]] },
+    { n: '林阿公', s: '林', c: '肩膀痠痛', walkin: true, consult: 3, kind: 'acu', med: false, needles: [['肩膀', 2], ['手', 2]] },
+    { n: '蔡媽媽', s: '蔡', c: '胃口不好', at: 28, consult: 4, kind: 'med', med: true, rxNo: 8 },
+    { n: '周阿姨', s: '周', c: '五十肩', at: 35, consult: 4, kind: 'acu', med: true, rxNo: 9, needles: [['肩膀', 3], ['手臂', 2]] },
+  ],
+  pm: [
+    { n: '林小姐', s: '林', c: '肩頸痠痛', at: 0, consult: 4, kind: 'acu', med: false, needles: [['頸部', 2], ['肩膀', 3]] },
+    { n: '陳先生', s: '陳', c: '下背痛', at: 7, consult: 4, kind: 'acu', med: true, rxNo: 17, needles: [['腰部', 4], ['小腿', 2]] },
+    { n: '王阿姨', s: '王', c: '胃脹氣', at: 21, consult: 4, kind: 'med', med: true, rxNo: 18, patch: PATCH && [['背部', 2], ['腹部', 2]] },
+    { n: '張同學', s: '張', c: '落枕', walkin: true, consult: 3, kind: 'acu', med: false, needles: [['頸部', 2], ['手', 2]] },
+    { n: '黃小弟', s: '黃', c: '鼻子過敏', child: true, at: 28, consult: 4, kind: 'med', med: true, rxNo: 21, patch: PATCH && [['背部', 4]] },
+    { n: '李奶奶', s: '李', c: '五十肩', at: 42, consult: 4, kind: 'acu', med: true, rxNo: 23, needles: [['肩膀', 4], ['手臂', 3]] },
+  ],
+  ev: [
+    { n: '許小姐', s: '許', c: '肩頸緊繃', at: 0, consult: 3, kind: 'acu', med: false, needles: [['頸部', 2], ['肩膀', 2]] },
+    { n: '何同學', s: '何', c: '經痛', at: 7, consult: 4, kind: 'acu', med: true, rxNo: 31, needles: [['腹部', 2], ['小腿', 2]] },
+    { n: '楊先生', s: '楊', c: '胃食道逆流', at: 14, consult: 4, kind: 'med', med: true, rxNo: 32 },
+    { n: '郭先生', s: '郭', c: '打球扭到手腕', walkin: true, consult: 3, kind: 'acu', med: false, needles: [['手腕', 3]] },
+    { n: '謝小妹', s: '謝', c: '鼻子過敏', child: true, at: 21, consult: 4, kind: 'med', med: true, rxNo: 33, patch: PATCH && [['背部', 4]] },
+    { n: '蘇小姐', s: '蘇', c: '頭痛', at: 35, consult: 4, kind: 'acu', med: true, rxNo: 35, needles: [['頭部', 2], ['手', 2]] },
+  ],
+};
+let PATIENTS = [];
+// 預約表上沒人預約的時段（空號），留給現場和過號的患者
+let EMPTY_SLOTS = [];
+const SKIP_MIN = 1;
+// 每個診次一小時、準時下班、不加掛；現場掛號在結束前半小時截止
+let CLOSE = 0, CUTOFF = 0;
+const freeSlot = () => S.slots.find((s) => s.pi === null && s.t >= Math.floor(S.t) - 3);
+function assignSlot(p, s) { s.pi = p.i; p.appt = s.t; p.slotted = true; p.st = 'waiting'; }
+function turnAway(p, why) { p.st = 'done'; p.turned = why; dirty = true; endCheck(); }
+function endCheck() {
+  if (!S.ps.every((p) => p.st === 'done')) return;
+  S.screen = 'result'; S.endT = S.t; S.modal = null;
+  const score = totalStars();
+  const k = bestKey(S.hard);
+  if (!S.tut && (!best[k] || score > best[k])) { best[k] = score; try { localStorage.setItem('clinic-best', JSON.stringify(best)); } catch (e) {} }
+  if (!S.tut) {
+    const max = S.ps.filter((p) => !p.turned).length * 3;
+    S.rank = recordScore(S.hard ? 'nh' : 'n', score, max, rankTitle(score / max, NURSE_TITLES));
+  }
+}
+// 排行榜：存在這台裝置上（例如診所候診區的平板），依「護理師／醫師 × 一般／挑戰」分四個榜，各留前 20 名
+const BOARDS = { n: '護理師', nh: '護理師・挑戰', d: '醫師', dh: '醫師・挑戰' };
+const BOARD_KEEP = 20;
+let board = {}, boardView = null, boardClear = false;
+// 線上排行榜：Google 試算表 Apps Script 的網頁應用程式網址。留空就只用這台裝置上的排行榜
+const SCORE_API = 'https://script.google.com/macros/s/AKfycbxRXQQsNXSpyKC3sIaUgazIPwLpEgx2igMOcbfs4tfozVGI78u3dCW9VmSk0ZmWieCN3g/exec';
+let online = {};   // 各榜從線上讀到的前 20 名：{ top, state: 'loading' | 'ok' | 'off' }
+function api(opts, qs) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000);
+  // 用純文字送 JSON，瀏覽器不會先送預檢請求，Apps Script 才收得到
+  return fetch(SCORE_API + (qs || ''), { ...opts, signal: ctl.signal, redirect: 'follow' })
+    .then((r) => r.json()).then((d) => { clearTimeout(timer); if (!d || !d.ok) throw new Error('api'); return d; })
+    .catch((e) => { clearTimeout(timer); throw e; });
+}
+function loadBoard(key) {
+  if (!SCORE_API) return;
+  online[key] = { ...online[key], state: 'loading' };
+  api({}, '?board=' + key)
+    .then((d) => { online[key] = { top: d.top, state: 'ok' }; })
+    .catch(() => { online[key] = { ...online[key], state: 'off' }; })
+    .finally(() => { dirty = true; });
+}
+function sendScore(key, e, r) {
+  if (!SCORE_API) return;
+  r.pending = true;
+  api({ method: 'POST', body: JSON.stringify({ board: key, name: e.name, stars: e.stars, max: e.max, title: e.title, shift: e.shift }) })
+    .then((d) => { online[key] = { top: d.top, state: 'ok' }; r.online = { rank: d.rank, n: d.n, at: d.at }; })
+    .catch(() => { r.off = true; })
+    .finally(() => { r.pending = false; dirty = true; });
+}
+try { board = JSON.parse(localStorage.getItem('clinic-board')) || {}; } catch (e) {}
+// 星級：達成率換成 1–5 顆
+const level = (r) => r >= 0.9 ? 5 : r >= 0.75 ? 4 : r >= 0.6 ? 3 : r >= 0.45 ? 2 : 1;
+const levelHtml = (r) => '<span class="lvl" aria-label="' + level(r) + ' 星">' + '★'.repeat(level(r)) + '☆'.repeat(5 - level(r)) + '</span>';
+const byScore = (a, b) => b.stars / b.max - a.stars / a.max || b.stars - a.stars || a.at - b.at;
+function recordScore(key, stars, max, title) {
+  const e = { name: playerName, shift: SHIFT.name, stars, max, title, at: Date.now() };
+  const list = (board[key] || []).concat(e).sort(byScore);
+  const rank = list.indexOf(e) + 1;
+  board[key] = list.slice(0, BOARD_KEEP);
+  try { localStorage.setItem('clinic-board', JSON.stringify(board)); } catch (err) {}
+  const r = { rank, at: e.at, n: list.length };
+  sendScore(key, e, r);
+  return r;
+}
+function boardTable(key, meAt, limit, src) {
+  const list = (src || board[key] || []).slice(0, limit);
+  if (!list.length) return '<p class="fine">還沒有紀錄。玩完一局就會出現在這裡。</p>';
+  return `<table class="rank"><tr><th>名次</th><th>玩家</th><th>星數</th><th>星級</th></tr>
+    ${list.map((e, i) => `<tr class="${i < 3 ? 'top' : ''} ${e.at === meAt ? 'me' : ''}"><td class="no">${i + 1}</td>
+      <td>${e.name ? esc(String(e.name)) : '—'}<small>${esc(String(e.title || ''))}・${esc(String(e.shift || ''))}・${new Date(e.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })}</small></td>
+      <td class="s">${Number(e.stars)}/${Number(e.max)}</td><td>${levelHtml(Number(e.stars) / Number(e.max))}</td></tr>`).join('')}</table>`;
+}
+// 結算頁：這次的名次和前 5 名
+function rankBlock(key, r) {
+  if (SCORE_API && r.pending) return `<section class="board"><h2>排行榜・${BOARDS[key]}</h2><p class="myrank">成績上傳中……</p></section>`;
+  if (SCORE_API && r.online) return `<section class="board"><h2>排行榜・${BOARDS[key]}</h2>
+    <p class="myrank">全診所排第 ${r.online.rank} 名（共 ${r.online.n} 筆紀錄）</p>
+    ${boardTable(key, r.online.at, 5, online[key].top)}
+    <p class="fine">線上排行榜，每支手機看到的都一樣。<button class="btn small ghost" data-act="board" data-v="${key}">看完整排行榜</button></p></section>`;
+  return `<section class="board"><h2>排行榜・${BOARDS[key]}</h2>
+    ${SCORE_API ? '<p class="fine">現在連不上線上排行榜，先顯示這台裝置上的紀錄。</p>' : ''}
+    <p class="myrank">${r.rank <= BOARD_KEEP ? '這次排第 ' + r.rank + ' 名' : '這次沒有進前 ' + BOARD_KEEP + ' 名'}（共 ${r.n} 筆紀錄）</p>
+    ${boardTable(key, r.at, 5)}
+    <p class="fine">排行榜存在這台裝置上。<button class="btn small ghost" data-act="board" data-v="${key}">看完整排行榜</button></p></section>`;
+}
+function viewBoard() {
+  const key = boardView, o = online[key] || {}, useOnline = SCORE_API && o.state !== 'off';
+  return `<div class="sheet">
+    <p class="kicker">候診小遊戲</p><h1>排行榜</h1>
+    <div class="tabs" role="group" aria-label="選擇排行榜">${Object.entries(BOARDS).map(([k, t]) => `<button class="tab" data-act="board" data-v="${k}" aria-pressed="${k === key}">${t}</button>`).join('')}</div>
+    ${useOnline ? (o.top ? boardTable(key, null, BOARD_KEEP, o.top) : '<p class="fine">讀取中……</p>') : (SCORE_API ? '<p class="fine">現在連不上線上排行榜，先顯示這台裝置上的紀錄。</p>' : '') + boardTable(key, null, BOARD_KEEP)}
+    <p class="fine">依達成率排名，同分看星數，再同分看誰先達成。${useOnline ? '這是全診所的線上排行榜，每支手機看到的都一樣。' : '排行榜存在這台裝置上，換手機或清除瀏覽器資料就會重新開始。'}</p>
+    <div class="row"><button class="btn" data-act="home">回到首頁</button>
+      ${!useOnline && (board[key] || []).length ? `<button class="btn small ghost" data-act="boardClear">${boardClear ? '再按一次，確定清除' + BOARDS[key] + '榜' : '清除這個榜'}</button>` : ''}</div>
+  </div>`;
+}
+const TUTORIAL = [
+  { n: '林小姐', s: '林', c: '肩頸痠痛', at: 0, arr: -2, consult: 3, kind: 'acu', med: false, needles: [['頸部', 2], ['肩膀', 2]] },
+  { n: '王阿姨', s: '王', c: '胃脹氣', at: 8, arr: 6, consult: 3, kind: 'med', med: true, rxNo: 18 },
+];
+const TIPS = [
+  ['start', () => true, '這間診所是預約制', '每位患者都有自己的看診時段，上方的預約表列出今天所有時段。沒人預約的時段叫「空號」，留給現場掛號和過號的患者。護理師的工作，是讓每個人都在自己的時段看到醫師。'],
+  ['arrive', () => S.ps.some((p) => p.st === 'waiting'), '患者到了：自己插卡報到', '患者到診所會自己插健保卡報到，不用你處理。沒有預約的現場患者由櫃檯排進空號。超過預約時段才到的人（過號）插卡報到不會成功，你要請他去櫃檯重新安排號碼；如果已經沒有空號，就沒辦法看診，因為診所不加掛、準時下班。'],
+  ['call', () => roomFree() && S.ps.some((p) => p.st === 'waiting' && canCall(p)), '叫號', '患者的時段到了、診間裡沒有人，就可以叫號。醫師對前一位的處置結束了（看完診，或下完針、患者在留針），就可以提早叫下一位；醫師還在幫前一位下針的話，要等下一位的時段到，再請他先進診間等；前面是空號或有人過號，過 1 分鐘確定沒人，也可以叫下一位。患者超過自己的時段 4 分鐘還沒進診間，名牌會變黃，拿不到這顆星；超過 8 分鐘會變紅，還會倒扣一顆。'],
+  ['away', () => S.doctor !== 'room', '醫師離開診間了', '醫師看完診，走到針灸區幫患者下針。針數越多，下針的時間越久。這時候下一位的時段如果到了，可以先請他進診間等，醫師下完針回來就會自動開始看診。你在候診時看到診間沒動靜，多半就是醫師正在針灸。'],
+  ['rx', () => S.ps.some((p) => p.st === 'rx'), '內科患者：確認領藥號', '這位患者只開藥、不針灸。看完診後跟他確認領藥號碼，請他到櫃檯批價。'],
+  ['retain', () => S.ps.some((p) => p.st === 'retain'), '留針 10 分鐘', '針下好了，要留針 10 分鐘，針灸床上會顯示倒數。這段時間你可以先處理其他患者。'],
+  ['patch', () => S.ps.some((p) => p.st === 'patch'), '敷貼', '現在是' + (PATCH ? PATCH.name : '') + '的季節。醫師看診時會在穴位上做標記，患者到針灸區之後，由你把藥餅貼上去。貼完不用留在床上，但要回答患者一個問題，可能是貼多久、不舒服怎麼辦，或生活上要注意什麼。答對才拿到衛教這顆星。', true],
+  ['ready', () => S.ps.some((p) => p.st === 'ready'), '時間到：拔針', '點「拔針」，把針一根一根拔掉。拔出來的數量，一定要和醫師紀錄的針數相同。拔完針做衛教，再請患者去櫃檯批價。'],
+];
+function checkTips() {
+  if (S.modal) return;
+  const t = TIPS.find(([k, f, , , always]) => (S.tut || always) && !S.tips[k] && f());
+  if (t) { S.tips[t[0]] = true; S.modal = { type: 'tip', title: t[2], text: t[3] }; dirty = true; }
+}
+// 針灸患者拔針後的衛教，依診所「初次針灸護理衛教」卡整理；每局隨機分配，不重複
+const ACU_QUIZ = [
+  { q: '拔針的地方冒出一點血、鼓起一小包，怎麼辦？', o: ['用力搓揉，把瘀血推散', '不用緊張，按壓 30 秒到 1 分鐘以上就可以', '馬上沖熱水'], a: 1,
+    x: '皮下出血或小血腫不用緊張，按壓 30 秒到 1 分鐘以上即可，不要揉搓，以免瘀血擴散。幾天後會自己消失。' },
+  { q: '針的地方先紅腫、後來變瘀青，要冰敷還是熱敷？', o: ['一開始就熱敷', '紅腫的時候先冰敷，變瘀青之後改熱敷，而且不要揉', '用力揉開就好'], a: 1,
+    x: '紅腫先冰敷，瘀青再改熱敷。不宜揉搓，以免瘀血擴散，幾天後會自行消失。' },
+  { q: '針過的地方痠痠、脹脹、有點麻，正常嗎？', o: ['是針斷在裡面了，要馬上掛急診', '穴位痠、脹、麻是自然現象；如果不舒服，可以問醫師', '要塗藥膏用力揉開'], a: 1,
+    x: '針灸後穴位有痠、脹、麻的感覺屬於自然現象。如果不舒服，可以諮詢醫師。' },
+  { q: '回家之後可以熱敷嗎？', o: ['不急性的時候可以，每次 10 到 15 分鐘、休息 30 分鐘，一天可以敷好幾次', '熱敷越久越好，整晚都敷著', '針灸完完全不能熱敷'], a: 0,
+    x: '非急性期可以多熱敷，每次 10 至 15 分鐘，休息 30 分鐘，一天內可以熱敷多次，能緩解不適感。' },
+  { q: '醫師給我的藥布要貼多久？', o: ['貼一整天，睡覺也貼著', '貼 2 到 4 小時；會癢或不舒服就直接撕掉，不要貼著睡覺', '貼十分鐘就要撕掉'], a: 1,
+    x: '藥布敷貼時間 2 至 4 小時。敷貼時如果癢或不舒服，直接撕掉即可，不要貼著睡覺。' },
+  { q: '過一兩天，針的地方越來越紅、腫、熱、痛，怎麼辦？', o: ['等它自己好', '自己擠一擠、抓一抓', '這是發炎反應，要即時回診'], a: 2,
+    x: '針灸部位如果出現紅、腫、熱、痛等發炎反應，應該即時回診。' },
+  { q: '下次留針的時候，覺得頭暈、想吐、冒冷汗，怎麼辦？', o: ['忍到時間結束', '馬上通知護理人員', '自己把針拔掉'], a: 1,
+    x: '頭暈、噁心、嘔吐、冒冷汗、心悸等不適，要立即通知護理人員，我們會先處理並讓你躺著休息。' },
+  { q: '留針的時候，可以換個舒服的姿勢嗎？', o: ['想翻身就翻身', '留針大約 10 到 15 分鐘，不要任意改變姿勢，以免針脫落', '起來走一走促進循環'], a: 1,
+    x: '針會留置 10 到 15 分鐘，請不要任意改變姿勢，以免毫針脫落。真的不舒服，先叫護理師。' },
+  { q: '下次來針灸，要先準備什麼？', o: ['空腹來效果比較好', '穿寬鬆的衣服，女生穿兩截式比較方便；不要空腹，如果很累、很緊張或不舒服，先告訴醫師或護理師', '穿緊身的衣服，針比較好固定'], a: 1,
+    x: '請穿寬鬆衣服，女性穿兩節式套裝較為方便。請勿空腹；疲勞、高度緊張或身體不適時，應先告知醫師或護理人員。' },
+];
+// 只開藥的患者的用藥衛教（暫用一般常識）
+const MED_QUIZ = [
+  { q: '中藥和我平常在吃的西藥，可以一起吞嗎？', o: ['一起吃比較省事', '建議間隔一到兩小時，並告訴醫師目前在吃的藥', '吃中藥就先把西藥停掉'], a: 1,
+    x: '兩種藥建議錯開時間。不要自行停掉原本的西藥，並讓醫師知道你正在服用的所有藥物。' },
+  { q: '這個藥粉（科學中藥）要怎麼吃比較好？', o: ['配溫開水服用', '配茶或咖啡', '乾吞不喝水'], a: 0,
+    x: '用溫開水配服即可。服藥的時間和次數，請依藥袋上的指示。' },
+];
+// 敷貼後的生活衛教，依診所「三伏三九貼敷貼注意事項」卡整理；每次敷貼隨機問一題
+const PATCH_CARE = [
+  { q: '「貼著的時候，可以去曬太陽、運動嗎？」', o: ['多流汗藥效比較好', '不要曬太陽，也避免流汗；流汗會增加皮膚刺激，要提早撕掉', '沒有影響，照常就好'], a: 1,
+    x: '敷貼過程勿曬太陽及流汗。流汗會增加皮膚刺激，而縮短敷貼時間。' },
+  { q: '「今天晚上洗澡要注意什麼？」', o: ['去泡溫泉，幫助藥效吸收', '水溫不要太熱，也不要泡溫泉，不然背部皮膚會刺痛', '用很熱的水沖背部'], a: 1,
+    x: '洗澡時水溫勿太熱，避免背部皮膚刺痛感明顯，也不要泡溫泉。' },
+  { q: '「貼的這段時間，吃東西要注意嗎？」', o: ['少吃冰冷寒涼、辛辣、油炸這類刺激性的食物', '多吃冰的退火', '沒有差別，想吃什麼都可以'], a: 0,
+    x: '飲食忌寒涼冰冷、辛辣、油炸等刺激性食物。' },
+  { q: '「生活作息上要配合什麼？」', o: ['熬夜沒關係，貼了就有效', '作息規律、少熬夜，多喝溫水幫助代謝；有腎臟或心臟疾病要限水的，依醫囑', '盡量少喝水'], a: 1,
+    x: '作息規律少熬夜，多喝溫水幫助身體代謝。如有腎臟及心臟疾病史、需要限水，請依醫囑指示。' },
+  { q: '「下次什麼時候要再來貼？」', o: ['明天再來', '建議間隔 7 到 10 天預約回診敷貼', '明年再說'], a: 1,
+    x: '建議間隔 7 到 10 天預約回診敷貼，以維持調理效果。' },
+];
+// 敷貼後的衛教：從「第一次貼多久、不舒服怎麼處理、生活注意事項」隨機問一題
+function patchQs(p) {
+  return shuffle([
+    { q: '「護理師，我第一次貼，這個要貼多久？」', pre: p.n + '是' + (p.child ? '幼童' : '成人') + '，第一次敷貼。告訴他多久之後自己撕下來：',
+      o: ['先貼 30 分鐘就撕掉', '先貼一小時就撕掉', '貼到睡前，越久越有效'], a: p.child ? 0 : 1,
+      x: '初次敷貼要先觀察皮膚反應：成人不超過一小時，幼童不超過 30 分鐘。沒有任何不適，之後可以再延長，但建議成人不要超過 2 小時、幼童不要超過 1 小時。' },
+    { q: '「如果貼著貼著，覺得熱熱、癢癢、刺刺的呢？」',
+      o: ['再不舒服都要忍到時間到', '溫熱、癢、刺是正常反應，可以輕拍貼的地方；如果頭暈、噁心或起水泡，就提早撕下，用棉棒沾溫水擦乾淨', '用力抓一抓，再用熱毛巾敷'], a: 1,
+      x: '藥效開始發揮時，皮膚出現溫熱、搔癢、刺感屬於正常反應，輕拍可以減輕。極少數人在貼完一天後或貼過幾次後才不舒服，一樣立即撕下、用棉棒沾溫水擦拭，下次回診時提醒護理人員。' },
+    ...PATCH_CARE,
+  ]).slice(0, 1);
+}
+const shuffle = (a) => a.slice().sort(() => Math.random() - 0.5);
+
+let S = null, dirty = true, best = {}, toastTimer = 0, playerName = '';
+try { playerName = localStorage.getItem('clinic-name') || ''; } catch (e) {}
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const roleName = (role) => esc(playerName) + role;
+document.addEventListener('input', (e) => {
+  if (e.target.id !== 'pname') return;
+  playerName = e.target.value.trim().slice(0, 8);
+  try { localStorage.setItem('clinic-name', playerName); } catch (err) {}
+});
+// 最佳紀錄依診次分開存；舊版只存一個數字，當作午診的紀錄
+try { const v = JSON.parse(localStorage.getItem('clinic-best')); best = typeof v === 'number' ? { pm: v } : v || {}; } catch (e) {}
+
+const $ = (sel) => document.querySelector(sel);
+const fmt = (m) => { m = Math.floor(m); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const starCount = (p) => ['call', 'pull', 'quiz'].filter((k) => p.stars[k]).length;
+const totalStars = () => S.ps.reduce((n, p) => n + starCount(p) - (p.pen || 0), 0);
+// 候診過久：超過自己的時段 WARN 分鐘亮黃燈（拿不到星），超過 LATE 分鐘亮紅燈（再倒扣一顆）
+let WARN = 4, LATE = 8, HARD = false;
+try { HARD = localStorage.getItem('clinic-hard') === '1'; } catch (e) {}
+// 挑戰模式：每 5 分鐘一個時段（一般是 7 分鐘），候診 3 分鐘亮黃燈、6 分鐘亮紅燈
+const setLevel = (hard) => { WARN = hard ? 3 : 4; LATE = hard ? 6 : 8; };
+const slotAt = (x, hard) => hard ? Math.round(x * 5 / 7) : x;
+const bestKey = (hard) => SHIFT.key + (hard ? '-hard' : '');
+const waitOf = (p) => S.t - Math.max(p.appt, p.arrive);
+const waitLevel = (p) => { const w = waitOf(p); return w > LATE ? 2 : w > WARN ? 1 : 0; };
+const roomPatient = () => S.ps.find((p) => p.st === 'inroom' || p.st === 'consult' || p.st === 'toBed');
+const roomFree = () => !roomPatient();
+
+function newGame(secPerMin, tut) {
+  const src = tut ? TUTORIAL : PATIENTS, r = Math.random(), rnd = (n) => Math.floor(Math.random() * n);
+  // 每局隨機 0–2 位有預約的患者晚到 1–3 分鐘（過號），其餘提早 2–5 分鐘到；現場患者隨機時間出現
+  const booked = src.map((d, i) => i).filter((i) => !src[i].walkin);
+  const hard = HARD && !tut; setLevel(hard);
+  // 挑戰模式一定有 1–2 位過號
+  const lateN = tut ? 0 : hard ? 1 + rnd(2) : r < 0.25 ? 0 : r < 0.75 ? 1 : 2, late = new Set();
+  while (late.size < lateN) late.add(booked[rnd(booked.length)]);
+  const b = SHIFT.base, acuQ = shuffle(ACU_QUIZ), medQ = shuffle(MED_QUIZ);
+  const ps = src.map((d, i) => {
+    const appt = d.walkin ? undefined : b + slotAt(d.at, hard);
+    return { ...d, appt, i, st: 'coming', stars: {}, quiz: d.kind === 'med' ? medQ[i % medQ.length] : acuQ.pop(),
+      arrive: d.arr !== undefined ? b + d.arr : d.walkin ? b + 6 + rnd(21) : late.has(i) ? appt + 1 + rnd(3) : appt - 2 - rnd(4),
+      count: (d.needles || []).reduce((n, a) => n + a[1], 0), pcount: (d.patch || []).reduce((n, a) => n + a[1], 0) };
+  });
+  const slots = ps.filter((p) => !p.walkin).map((p) => ({ t: p.appt, pi: p.i }))
+    .concat(tut ? [] : SHIFT.empty.map((x) => ({ t: b + slotAt(x, hard), pi: null }))).sort((a, b) => a.t - b.t);
+  S = { screen: 'game', t: START, secPerMin, tut: !!tut, hard, tips: {}, paused: false, modal: null, doctor: 'room', roomFreeSince: START,
+        beds: [null, null, null], ps, slots, lateWalk: !tut && Math.random() < 0.5 ? CUTOFF + 3 + rnd(12) : null };
+  dirty = true;
+}
+
+// 候診中的人依時段排序；不可以提早叫號，除非前面時段的人過號超過 SKIP_MIN 分鐘
+const queueOrder = () => S.ps.filter((p) => p.st === 'waiting').sort((a, b) => a.appt - b.appt);
+function callBlock(p) {
+  const why = p.n + '的時段是 ' + fmt(p.appt) + '，時間還沒到';
+  const k = S.slots.findIndex((s) => s.pi === p.i && s.t === p.appt), prev = k > 0 ? S.slots[k - 1] : null;
+  if (queueOrder()[0] !== p || !prev) return why + '，不能提早叫號。';
+  if (prev.pi === null) return why + '。前面 ' + fmt(prev.t) + ' 是空號，過 1 分鐘確定沒人，才能提早叫。';
+  const o = S.ps[prev.pi];
+  if (o.appt !== prev.t || o.st === 'coming' || o.st === 'arrived') return why + '。前一號' + o.n + '還沒進診間，過 1 分鐘確定沒人，才能提早叫。';
+  return why + '，醫師也還沒處置完前一號，不能提早叫號。';
+}
+function canCall(p) {
+  if (S.t >= p.appt) return true;                                   // 自己的時段到了
+  if (queueOrder()[0] !== p) return false;
+  const k = S.slots.findIndex((s) => s.pi === p.i && s.t === p.appt), prev = k > 0 ? S.slots[k - 1] : null;
+  if (!prev) return false;
+  if (prev.pi === null) return S.t >= prev.t + SKIP_MIN;            // 前面是空號：過 1 分鐘確定沒人
+  const o = S.ps[prev.pi];
+  if (o.appt !== prev.t || o.st === 'coming' || o.st === 'arrived') return S.t >= prev.t + SKIP_MIN;  // 前一號過號沒到
+  // 前一位醫師已經處置完（看完診、下完針在留針、等敷貼，或已離開），就可以提早叫；醫師還在幫他下針的話，要等時段到
+  return ['rx', 'retain', 'ready', 'patch', 'quiz', 'done'].includes(o.st);
+}
+
+function step(dt) {
+  S.t += dt;
+  const t = S.t;
+  if (S.lateWalk && t >= S.lateWalk) { S.lateWalk = null; toast('有位現場患者想掛號，但已經過了 ' + fmt(CUTOFF) + ' 的截掛時間，櫃檯請他改天再來。'); }
+  for (const p of S.ps) {
+    if (p.st === 'coming' && !p.walkin && !p.missed && Math.floor(t) > p.appt) { p.missed = true; dirty = true; }
+    if (p.st === 'coming' && t >= p.arrive) {
+      // 準時到的人自己插卡報到；過號或現場的人要護理師幫忙排空號
+      if (p.walkin) {
+        // 現場號由櫃檯處理：有空號就排進去，過了截掛時間或沒有空號就無法看診
+        const s = t > CUTOFF ? null : freeSlot();
+        if (s) { assignSlot(p, s); toast('現場患者' + p.n + '：櫃檯幫他排到 ' + fmt(s.t) + ' 的空號'); }
+        else { toast('現場患者' + p.n + (t > CUTOFF ? '：已過截掛時間' : '：今天沒有空號了') + '，櫃檯請他改天再來'); turnAway(p, t > CUTOFF ? '已過截掛時間' : '沒有空號'); }
+      } else if (!p.missed) { p.st = 'waiting'; toast(p.n + ' 插卡報到了'); } else p.st = 'arrived';
+      dirty = true;
+    }
+    if (p.st === 'arrived' || p.st === 'waiting') { const lv = waitLevel(p); if (lv !== p.lv) { p.lv = lv; dirty = true; } }
+    if (p.st === 'consult' && t >= p.until) {
+      // 內科患者不針灸：看完診直接出診間，等護理師確認領藥號
+      if (p.kind === 'med' && !p.patch) { p.st = 'rx'; p.from = t; S.roomFreeSince = t; } else p.st = 'toBed';
+      dirty = true;
+    }
+    if (p.st === 'toBed') {
+      const b = S.beds.indexOf(null);
+      // 要敷貼的患者：醫師在診間標好穴位，患者到針灸區的床上等護理師來貼
+      if (b >= 0 && p.patch && p.kind === 'med') { S.beds[b] = p.i; p.bed = b; p.st = 'patch'; p.from = t; dirty = true; }
+      else if (b >= 0) { S.beds[b] = p.i; p.bed = b; p.st = 'needling'; p.from = t; p.until = t + 1 + 0.4 * p.count; S.doctor = b; dirty = true; }
+    }
+    if (p.st === 'needling' && t >= p.until) { p.st = 'retain'; p.from = t; p.until = t + RETAIN_MIN; S.doctor = 'room'; S.roomFreeSince = t; dirty = true; }
+    if (p.st === 'retain' && t >= p.until) { p.st = 'ready'; dirty = true; }
+  }
+  if (S.doctor === 'room') {
+    const w = S.ps.find((p) => p.st === 'inroom');
+    if (w) { w.st = 'consult'; w.from = t; w.until = t + w.consult; dirty = true; }
+  }
+}
+
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+}
+
+const actions = {
+  start(v) { D = null; newGame(Number(v)); window.scrollTo(0, 0); },
+  home() { S = null; D = null; boardView = null; dirty = true; window.scrollTo(0, 0); },
+  board(k) { S = null; D = null; boardView = k; boardClear = false; loadBoard(k); dirty = true; window.scrollTo(0, 0); },
+  boardClear() {
+    if (!boardClear) { boardClear = true; dirty = true; return; }
+    delete board[boardView]; boardClear = false; dirty = true;
+    try { localStorage.setItem('clinic-board', JSON.stringify(board)); } catch (e) {}
+  },
+  pause() { S.paused = !S.paused; dirty = true; },
+  checkin(i) {
+    // 過號的患者插卡不成功：護理師請他去櫃檯，由櫃檯改排空號；沒有空號就無法看診（不加掛）
+    const p = S.ps[i], s = freeSlot();
+    dirty = true;
+    if (!s) { S.modal = { type: 'noslot', i: Number(i) }; return; }
+    assignSlot(p, s); toast(p.n + ' 到櫃檯重新排號，改到 ' + fmt(s.t) + ' 的空號');
+  },
+  turn() { const p = S.ps[S.modal.i]; S.modal = null; toast(p.n + ' 改約其他時間'); turnAway(p, '過號且沒有空號'); },
+  slot(k) {
+    const m = S.modal, s = S.slots[m.slots[k]], p = S.ps[m.i];
+    dirty = true;
+    if (s.pi !== null) { m.wrong = Number(k); return; }
+    assignSlot(p, s); S.modal = null; toast(p.n + ' 排到 ' + fmt(s.t) + ' 的空號');
+  },
+  call(i) {
+    const p = S.ps[i], rp = roomPatient();
+    if (!canCall(p)) { toast(callBlock(p)); return; }
+    if (rp) {
+      toast(rp.st === 'toBed' ? '針灸床都滿了，' + rp.n + '還在診間等床位。先去拔針。' : rp.st === 'inroom' ? rp.n + '已經在診間等醫師了。' : '診間裡還有患者在看診。');
+      return;
+    }
+    const lv = waitLevel(p);
+    p.stars.call = lv === 0; p.pen = lv === 2 ? 1 : 0;
+    // 醫師還在針灸區下針：患者先進診間等，醫師回來就自動開始看診
+    if (S.doctor === 'room') { p.st = 'consult'; p.from = S.t; p.until = S.t + p.consult; }
+    else { p.st = 'inroom'; toast(p.n + ' 先進診間等，醫師下完針就回來看診'); }
+    dirty = true;
+  },
+  pull(i) {
+    const p = S.ps[i];
+    p.stars.pull = S.t - p.until <= GRACE;
+    S.modal = { type: 'pull', i: Number(i), out: [], short: false }; dirty = true;
+  },
+  needleOut(k) { const m = S.modal; if (!m.out.includes(k)) m.out.push(k); m.short = false; dirty = true; },
+  pullDone() {
+    const m = S.modal, p = S.ps[m.i];
+    dirty = true;
+    if (m.out.length < p.count) { m.short = true; return; }
+    S.beds[p.bed] = null; p.st = 'quiz'; S.modal = { type: 'quiz', i: m.i, ans: null };
+  },
+  patch(i) {
+    const p = S.ps[i];
+    p.stars.pull = S.t - p.from <= GRACE;
+    S.modal = { type: 'patch', i: Number(i), out: [], qs: patchQs(p), ans: [] }; dirty = true;
+  },
+  patchOn(k) { const m = S.modal; if (!m.out.includes(k)) m.out.push(k); dirty = true; },
+  patchAns(v) {
+    const m = S.modal, p = S.ps[m.i];
+    if (m.ans.length >= m.qs.length) return;
+    m.ans.push(Number(v)); dirty = true;
+    if (m.ans.length === m.qs.length) {
+      // 答對才拿到衛教這顆星
+      p.stars.quiz = m.qs.every((q, k) => m.ans[k] === q.a); S.beds[p.bed] = null; p.st = 'quiz';
+    }
+  },
+  tipok() { S.modal = null; dirty = true; },
+  tutorial() { D = null; newGame(2.5, true); window.scrollTo(0, 0); },
+  answer(k) { const m = S.modal; if (m.ans !== null) return; m.ans = Number(k); S.ps[m.i].stars.quiz = m.ans === S.ps[m.i].quiz.a; dirty = true; },
+  rx(i) { const p = S.ps[i]; p.stars.pull = S.t - p.from <= GRACE; S.modal = { type: 'rx', i: Number(i) }; dirty = true; },
+  rxpick(v) {
+    const m = S.modal, p = S.ps[m.i];
+    dirty = true;
+    if (Number(v) !== p.rxNo) { m.wrong = Number(v); return; }
+    p.rxDone = true;
+    if (p.kind === 'med' && !p.patch) { S.modal = { type: 'quiz', i: m.i, ans: null }; return; }
+    actions.leave();
+  },
+  leave() {
+    const p = S.ps[S.modal.i];
+    dirty = true;
+    if (p.med && !p.rxDone) { S.modal = { type: 'rx', i: p.i }; return; }
+    p.st = 'done'; S.modal = null; toast(p.n + (p.med ? ' 去櫃檯批價、領藥了' : ' 去櫃檯批價了'));
+    endCheck();
+  },
+};
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (b && !b.disabled) { actions[b.dataset.act](b.dataset.v); if (dirty) render(); }
+});
+
+/* ---------- views ---------- */
+function hintText() {
+  if (S.paused) return ['已暫停。', false];
+  const ready = S.ps.find((p) => p.st === 'ready');
+  if (ready) return [BED_NAMES[ready.bed] + '的' + ready.n + '留針時間到了，請去拔針。', true];
+  const pt = S.ps.find((p) => p.st === 'patch');
+  if (pt) return [BED_NAMES[pt.bed] + '的' + pt.n + '要貼' + PATCH.name + '，醫師已經標好穴位，請去敷貼。', true];
+  const red = S.ps.find((p) => (p.st === 'arrived' || p.st === 'waiting') && p.lv === 2);
+  if (red) return [red.n + '已經等超過 ' + LATE + ' 分鐘，亮紅燈了。' + (roomFree() || red.st === 'arrived' ? '請優先處理他。' : '醫師一有空就先叫他。'), true];
+  const rx = S.ps.find((p) => p.st === 'rx');
+  if (rx) return [rx.n + '是內科患者，不用針灸。跟他確認領藥號碼，請他去櫃檯批價。', false];
+  const arrived = S.ps.find((p) => p.st === 'arrived');
+  if (arrived) return [arrived.n + '過號了，插卡報到不成功。請他去櫃檯重新安排號碼。', false];
+  const waiting = queueOrder()[0];
+  if (waiting && roomFree()) return canCall(waiting)
+    ? [S.doctor === 'room' ? '診間空著，可以請' + waiting.n + '進去了。' : '醫師還在下針。可以先請' + waiting.n + '進診間等。', false]
+    : [callBlock(waiting), false];
+  if (waiting && S.doctor !== 'room') return ['醫師離開診間，正在針灸區下針。候診的' + waiting.n + '要再等一下。', false];
+  if (S.doctor !== 'room') return ['醫師正在針灸區下針，下完針才會回診間。', false];
+  return ['目前一切順利。留意時鐘和留針倒數。', false];
+}
+
+function viewIntro() {
+  const bk = best[bestKey(HARD)];
+  return `<div class="sheet">
+    <p class="kicker">候診小遊戲</p>
+    <h1>準時的診所</h1>
+    <p class="lead">等候的時候，換你來當診所的護理師或醫師。</p>
+    <div class="shifts" role="group" aria-label="選擇診次">${Object.values(SHIFTS).map((s) => `<button class="shift" data-act="shift" data-v="${s.key}" aria-pressed="${SHIFT === s}"><b>${s.name}</b><small>${fmt(s.base)}${s.key === NOW_SHIFT ? '・現在' : ''}</small></button>`).join('')}</div>
+    <p class="note">${SHIFT.note}</p>
+    <div class="shifts two" role="group" aria-label="選擇難度">
+      <button class="shift" data-act="level" data-v="0" aria-pressed="${!HARD}"><b>一般</b><small>每位 7 分鐘</small></button>
+      <button class="shift" data-act="level" data-v="1" aria-pressed="${HARD}"><b>挑戰</b><small>每位 5 分鐘</small></button></div>
+    ${HARD ? '<p class="note">挑戰模式：時段縮短成 5 分鐘，一定有人過號，候診超過 3 分鐘就亮黃燈、6 分鐘亮紅燈。試玩教學還是用一般難度。</p>' : ''}
+    <div class="who"><label for="pname">暱稱（可以不填，會顯示在排行榜上，請不要用真實全名）</label>
+      <input id="pname" maxlength="8" autocomplete="off" placeholder="例如：小美" value="${esc(playerName)}"></div>
+    <section class="mode"><h2>護理師</h2>
+      <p>照顧候診區和針灸區：叫號、留針時間到了拔針、給領藥號。</p>
+      <div class="row"><button class="btn" data-act="tutorial">試玩教學</button><button class="btn ghost" data-act="start" data-v="2">直接開始</button></div>
+    </section>
+    <section class="mode"><h2>醫師</h2>
+      <p>每位患者 ${HARD ? 5 : 7} 分鐘：四診、決定針灸或開藥、下針，決定處置後還要記得寫健保卡。</p>
+      <div class="row"><button class="btn" data-act="dtutorial">試玩教學</button><button class="btn ghost" data-act="dstart">直接開始</button></div>
+    </section>
+    <div class="row"><button class="btn ghost" data-act="board" data-v="${HARD ? 'nh' : 'n'}">看排行榜</button></div>
+    <p class="fine">${bk ? SHIFT.name + (HARD ? '挑戰' : '') + '護理師最佳紀錄：' + bk + ' 顆星。' : ''}叫到你的號碼時，直接放下手機就好。遊戲內容僅供衛教參考，不能取代醫師的診斷與指示。</p>
+  </div>`;
+}
+// 結算頁：換別的診次再玩一次
+const otherShifts = (mode) => Object.values(SHIFTS).filter((s) => s !== SHIFT)
+  .map((s) => `<button class="btn ghost" data-act="go" data-v="${mode}:${s.key}">換玩${s.name}</button>`).join('');
+
+function viewResult() {
+  const total = totalStars(), max = S.ps.filter((p) => !p.turned).length * 3;
+  const mark = (v) => v ? '<span class="ok">✓</span>' : '<span class="no">—</span>';
+  const word = S.tut ? '流程都走過一遍了。正式上班會有六位患者，有人會晚到，針灸床也會同時有好幾位。' : total >= max * 0.88 ? '患者都很滿意，診所今天非常準時。' : total >= max * 0.6 ? '大致順利，有幾位患者多等了一下。' : '今天有點手忙腳亂，再試一次會更順。';
+  return `<div class="sheet">
+    <p class="kicker">${roleName('護理師')}・${S.tut ? '試玩教學' : S.hard ? '挑戰模式・下班了' : '下班了'}</p>
+    <h1>${S.tut ? '教學完成' : SHIFT.name + '結束了'}</h1>
+    <p class="score">${total} <small>/ ${max} 顆星${best[bestKey(S.hard)] && !S.tut ? '　最佳 ' + best[bestKey(S.hard)] : ''}</small></p>
+    ${S.tut ? '' : `<p class="title">${playerName ? esc(playerName) + '的' : ''}稱號：${rankTitle(total / max, NURSE_TITLES)}</p>`}
+    <p class="lead">${word}</p>
+    ${S.tut ? '' : `<p>下班時間 ${fmt(S.endT)}，${SHIFT.name}到 ${fmt(CLOSE)}。${S.endT > CLOSE ? '醫師把掛到號的患者都看完才下班。' : '準時下班。'}</p>`}
+    <table class="recap">
+      <tr><th>患者</th><th>候診沒有久等</th><th>拔針、敷貼、領藥號準時</th><th>衛教答對</th></tr>
+      ${S.ps.map((p) => p.turned ? `<tr><td>${p.n}</td><td colspan="3" class="no">${p.turned}，無法看診</td></tr>` : `<tr><td>${p.n}</td><td>${p.pen ? '<span class="minus">−1</span>' : mark(p.stars.call)}</td><td>${mark(p.stars.pull)}</td><td>${mark(p.stars.quiz)}</td></tr>`).join('')}
+    </table>
+    ${S.rank ? rankBlock(S.hard ? 'nh' : 'n', S.rank) : ''}
+    <p class="takeaway">你剛才看到了：醫師每看完一位患者，就要離開診間去針灸區下針。所以候診時診間暫時沒有動靜，通常是醫師正在幫前一位患者針灸。</p>
+    <div class="row">
+      ${S.tut ? '<button class="btn" data-act="start" data-v="2">開始正式上班</button>' : `<button class="btn" data-act="start" data-v="${S.secPerMin}">再玩一次${SHIFT.name}</button>${otherShifts('n')}`}
+      <button class="btn ghost" data-act="home">回到首頁</button>
+    </div>
+  </div>`;
+}
+
+function slotStrip() {
+  return `<div class="slots" aria-label="今日預約表">${S.slots.map((s) => {
+    const p = s.pi === null ? null : S.ps[s.pi];
+    const missed = p && (p.appt !== s.t || p.missed && (p.st === 'coming' || p.st === 'arrived'));
+    const state = !p ? '' : missed ? '過號' : p.st === 'done' ? '完成' : p.st === 'coming' ? '未到' : p.st === 'waiting' ? '候診' : '看診中';
+    return `<span class="slot ${!p ? 'empty' : missed ? 'missed' : p.st === 'done' ? 'done' : ''}"><b>${fmt(s.t)}</b>${p ? p.n : '空號'}<small>${state}</small></span>`;
+  }).join('')}</div>`;
+}
+
+function viewGame() {
+  const queue = S.ps.filter((p) => p.st === 'rx' || p.st === 'arrived' || p.st === 'waiting').sort((a, b) => (b.st === 'rx') - (a.st === 'rx'));
+  const next = S.ps.filter((p) => p.st === 'coming' && !p.walkin && !p.missed).sort((a, b) => a.appt - b.appt)[0];
+  const rp = roomPatient();
+  const done = S.ps.filter((p) => p.st === 'done').length;
+
+  const queueHtml = queue.map((p) => `<div class="pt ${p.st === 'waiting' ? '' : 'new'} ${p.st === 'rx' ? '' : 'lv' + (p.lv || 0)}">
+      <span class="ava">${p.s}</span>
+      <span class="who">${p.n}<small>${p.st === 'rx' ? '內科・看完診了，等領藥號' : (p.walkin && !p.slotted ? '現場，沒有預約' : '時段 ' + fmt(p.appt)) + '・' + (p.patch ? '內科＋' + PATCH.name : p.kind === 'med' ? '內科' : '針灸') + '・' + (p.st === 'arrived' ? '過號，插卡沒過' : '候診中') + `<em data-wait="${p.i}"></em>`}</small></span>
+      ${p.st === 'rx' ? `<button class="btn small" data-act="rx" data-v="${p.i}">確認領藥號</button>` : p.st === 'arrived'
+        ? `<button class="btn small" data-act="checkin" data-v="${p.i}">請他去櫃檯</button>`
+        : `<button class="btn small ${roomFree() && canCall(p) ? '' : 'ghost'}" data-act="call" data-v="${p.i}">叫號</button>`}
+    </div>`).join('');
+
+  let roomHtml;
+  if (rp && rp.st === 'inroom') {
+    roomHtml = `<div class="room"><div class="line"><span class="ava">${rp.s}</span>
+      <span>${rp.n}在診間等醫師。醫師在${BED_NAMES[S.doctor]}下針，下完就回來看診。</span></div></div>`;
+  } else if (rp) {
+    roomHtml = `<div class="room"><div class="line"><span class="ava doc">醫</span><span class="ava">${rp.s}</span>
+      <span>${rp.st === 'toBed' ? rp.n + '看完診了，但針灸床都滿了' : '醫師正在幫' + rp.n + '看診（' + rp.c + '）'}</span></div>
+      <div class="track"><i data-prog="${rp.i}"></i></div></div>`;
+  } else if (S.doctor === 'room') {
+    roomHtml = `<div class="room"><div class="line"><span class="ava doc">醫</span><span>醫師在診間，可以叫下一位。</span></div></div>`;
+  } else {
+    roomHtml = `<div class="room away"><div class="line"><span>診間沒有人。醫師到${BED_NAMES[S.doctor]}下針去了。</span></div></div>`;
+  }
+
+  const bedsHtml = S.beds.map((pi, b) => {
+    if (pi === null) return `<div class="bed free"><span class="no">${BED_NAMES[b]}</span><span class="state">空床</span></div>`;
+    const p = S.ps[pi];
+    if (p.st === 'needling') return `<div class="bed"><span class="no">${BED_NAMES[b]}</span><span class="name">${p.n}</span>
+      <span class="ava doc">醫</span><span class="state">醫師下針中，共 ${p.count} 針</span></div>`;
+    if (p.st === 'retain') return `<div class="bed"><span class="no">${BED_NAMES[b]}</span><span class="name">${p.n}</span>
+      <span class="ring" data-ring="${p.i}"><b></b></span><span class="state">${p.count} 針，留針剩餘分鐘</span></div>`;
+    if (p.st === 'patch') return `<div class="bed ready"><span class="no">${BED_NAMES[b]}</span><span class="name">${p.n}</span>
+      <span class="state">${PATCH.name}，醫師標了 ${p.pcount} 個穴位</span><button class="btn small urgent" data-act="patch" data-v="${p.i}">敷貼</button></div>`;
+    return `<div class="bed ready"><span class="no">${BED_NAMES[b]}</span><span class="name">${p.n}</span>
+      <span class="state" data-over="${p.i}">時間到</span><button class="btn small urgent" data-act="pull" data-v="${p.i}">拔針</button></div>`;
+  }).join('');
+
+  return `<header class="bar">
+      <span class="clock" id="clock"></span>
+      <span class="meta"><span class="role">${roleName('護理師')}${S.hard ? '・挑戰' : ''}</span>　已完成 <b>${done} / ${S.ps.length}</b> 位<br>獲得 <b>${totalStars()}</b> 顆星</span>
+      <button class="btn small ghost" data-act="pause">${S.paused ? '繼續' : '暫停'}</button>
+    </header>
+    <p class="hint" id="hint"></p>
+    <p class="fine sched">${SHIFT.name}到 ${fmt(CLOSE)}，現場掛號 ${fmt(CUTOFF)} 截止。空號留給現場和過號的患者，不加掛。</p>
+    ${slotStrip()}
+    <div class="floor">
+      <section class="zone"><h2>候診區 <span>過號、叫號、領藥號</span></h2>
+        <div class="list">${queueHtml || '<p class="empty">目前沒有人在候診。</p>'}
+          ${next ? `<div class="pt upcoming">下一位預約：${fmt(next.appt)} ${next.n}</div>` : ''}</div>
+      </section>
+      <section class="zone"><h2>診間 <span>醫師看診的地方</span></h2>${roomHtml}</section>
+      <section class="zone beds"><h2>針灸區 <span>留針 ${RETAIN_MIN} 分鐘，時間到要拔針</span></h2><div class="bedgrid">${bedsHtml}</div></section>
+    </div>
+    ${viewModal()}`;
+}
+
+function viewModal() {
+  const m = S.modal;
+  if (!m) return '';
+  if (m.type === 'tip') {
+    return `<div class="veil"><div class="dialog" role="dialog" aria-label="教學">
+      <p class="kicker">試玩教學</p><h3>${m.title}</h3><p>${m.text}</p>
+      <button class="btn" data-act="tipok">知道了</button>
+    </div></div>`;
+  }
+  const p = S.ps[m.i];
+  if (m.type === 'pull') {
+    return `<div class="veil"><div class="dialog" role="dialog" aria-label="拔針">
+      <h3>幫${p.n}拔針</h3>
+      <p>紀錄上醫師一共下了 <b>${p.count}</b> 針。把每一針都拔掉，數量要對得上：</p>
+      <div class="needles">${p.needles.map(([area, n], a) => `<div><span>${area}</span>${Array.from({ length: n }, (_, j) => m.out.includes(String(a * 10 + j))
+        ? '<span class="pin out">✓</span>'
+        : `<button class="pin" data-act="needleOut" data-v="${a * 10 + j}" aria-label="拔掉${area}的一針"></button>`).join('')}</div>`).join('')}</div>
+      <p class="verdict ${m.short ? 'bad' : ''}">已拔出 ${m.out.length} 針／紀錄 ${p.count} 針${m.short ? '。數量還不對，還有針沒拔。' : ''}</p>
+      <button class="btn" data-act="pullDone">核對針數，完成拔針</button>
+    </div></div>`;
+  }
+  if (m.type === 'noslot') {
+    return `<div class="veil"><div class="dialog" role="dialog" aria-label="沒有空號">
+      <h3>櫃檯回覆：今天沒有空號了</h3>
+      <p class="say">「不好意思，我來晚了，剛剛插卡沒有過。」</p>
+      <p>${p.n}原本的時段是 ${fmt(p.appt)}，已經過了。今天剩下的時段都有人，診所不加掛，醫師看完掛到號的患者就準時下班。</p>
+      <button class="btn" data-act="turn">向${p.n}說明，請他改約其他時間</button>
+    </div></div>`;
+  }
+  if (m.type === 'patch') {
+    const all = m.out.length >= p.pcount, finished = m.ans.length === m.qs.length;
+    return `<div class="veil"><div class="dialog" role="dialog" aria-label="敷貼">
+      <h3>幫${p.n}貼${PATCH.name}</h3>
+      <p>醫師在 ${p.pcount} 個穴位上做了標記。在每個標記上貼一片藥餅：</p>
+      <div class="needles">${p.patch.map(([area, n], a) => `<div><span>${area}</span>${Array.from({ length: n }, (_, j) => m.out.includes(String(a * 10 + j))
+        ? '<span class="pin out patchon">貼</span>'
+        : `<button class="pin mark" data-act="patchOn" data-v="${a * 10 + j}" aria-label="在${area}貼一片"></button>`).join('')}</div>`).join('')}</div>
+      ${all ? m.qs.slice(0, m.ans.length + 1).map((q, k) => { const done = k < m.ans.length, ans = m.ans[k];
+        return `${q.pre ? `<p class="say">${q.q}</p><p>${q.pre}</p>` : `<p class="say">${q.q}</p>`}
+          <div class="opts">${q.o.map((t, j) => `<button class="opt ${done && j === q.a ? 'right' : ''} ${done && j === ans && j !== q.a ? 'miss' : ''}" data-act="patchAns" data-v="${j}" ${done ? 'disabled' : ''}>${t}</button>`).join('')}</div>
+          ${done ? `<p class="verdict ${ans === q.a ? 'good' : 'bad'}">${ans === q.a ? '答對了。' : '不太對。'}</p><p>${q.x}</p>` : ''}`; }).join('') : ''}
+      ${finished ? `<p class="assess">最後提醒${p.n}：第一次敷貼${p.child ? '幼童約 30 分鐘' : '成人約一小時'}就自己撕下來，以醫師說明為主。敷貼若有不適感或特殊狀況，建議回診由醫師檢視。</p>
+        <button class="btn" data-act="leave">接著確認領藥號碼</button>` : ''}
+    </div></div>`;
+  }
+  if (m.type === 'rx') {
+    // 錯誤選項：號碼加 1，以及號碼差 10（號碼小於等於 10 時改成加 10，避免出現負數或 0）
+    const nums = [p.rxNo + 1, p.rxNo, p.rxNo > 10 ? p.rxNo - 10 : p.rxNo + 10], opts = nums.map((_, k) => nums[(k + p.i) % 3]);
+    return `<div class="veil"><div class="dialog" role="dialog" aria-label="確認領藥號">
+      <h3>確認領藥號碼</h3>
+      <p class="say">「護理師，${p.kind === 'med' ? '我今天只有拿藥，' : '醫師說還有開藥，'}接下來要去哪裡？」</p>
+      <div class="reader">
+        <div class="card"><span>藥單</span><b>${p.rxNo} 號</b></div>
+        <dl>
+          <div><dt>姓名</dt><dd>${p.s}○○</dd></div>
+          <div><dt>今日</dt><dd>${p.kind === 'med' ? '內科開藥' : '針灸＋開藥'}</dd></div>
+        </dl>
+      </div>
+      <p>跟${p.n}核對藥單上的領藥號碼，再請他到櫃檯批價：</p>
+      <div class="opts ${m.wrong !== undefined ? 'wrong' : ''}">${opts.map((v) => `<button class="opt ${m.wrong === v ? 'miss' : ''}" data-act="rxpick" data-v="${v}"><span>「您的領藥號是 <b>${v}</b> 號，請到櫃檯批價。」</span></button>`).join('')}</div>
+      ${m.wrong !== undefined ? '<p class="verdict bad">號碼和藥單不一樣，再核對一次。</p>' : ''}
+    </div></div>`;
+  }
+  const q = p.quiz, answered = m.ans !== null;
+  return `<div class="veil"><div class="dialog" role="dialog" aria-label="針後衛教">
+    <h3>${p.kind === 'med' ? p.n + '的用藥衛教' : '幫' + p.n + '拔好針了'}</h3>
+    <p class="say">「護理師，${q.q}」</p>
+    <div class="opts">${q.o.map((o, k) => `<button class="opt ${answered && k === q.a ? 'right' : ''} ${answered && k === m.ans && k !== q.a ? 'miss' : ''}" data-act="answer" data-v="${k}" ${answered ? 'disabled' : ''}>${o}</button>`).join('')}</div>
+    ${answered ? `<p class="verdict ${m.ans === q.a ? 'good' : 'bad'}">${m.ans === q.a ? '答對了。' : '不太對。'}</p><p>${q.x}</p>
+      <button class="btn" data-act="leave">${p.med && !p.rxDone ? '接著確認領藥號碼' : '請' + p.n + '去櫃檯批價'}</button>` : ''}
+  </div></div>`;
+}
+
+/* ================= 醫師模式 ================= */
+// 即時計時：時鐘一直走，四診、下針、突發狀況另外再耗時間。
+// 醫師決定要不要針灸、要不要開藥；護理師忙的時候，醫師可以自己叫號。
+const D_SEC = 6;
+let SLOT = 7;
+let D_START = 0, D_CLOSE = 0;
+const FAINT_RATE = 0.7, EXAM_MIN = 0.25, PIN_MIN = 0.25, MISS_MIN = 0.5, FAINT_MIN = 5, RECOUNT_MIN = 1, NURSE_CALL_MIN = 0.5;
+// 健保卡：決定處置、輸入醫令之後才寫卡；寫完又改處置，要重新寫卡。
+const cardSig = (c) => [c.acu, c.med, c.patchOK].map(Number).join('');
+const cardOK = (c) => c.card && c.cardFor === cardSig(c);
+// 每位患者都要讀卡、寫卡。離開診間前才想到要補 1 分鐘；拖到患者拔完針要走才被提醒，卡 2 分鐘
+const CARD_MIN = 0.25, CARD_LATE_MIN = 1, CARD_FORGOT_MIN = 2;
+const STATES = {
+  // exam: 望、聞、問、切 各自看到的線索
+  ok:     { label: '狀態適合針灸', exam: ['氣色正常，精神不錯。', '說話有力，呼吸平順。', '「吃過飯了，昨晚也睡得不錯。」', '脈象平穩有力。'] },
+  hungry: { label: '空腹，不適合針灸', exam: ['臉色偏白，嘴唇沒什麼血色。', '說話有氣無力，肚子咕嚕叫。', '「早上趕著出門，到現在都還沒吃東西。」', '脈細弱。'] },
+  nervous: { label: '高度緊張，不適合針灸', exam: ['表情僵硬，一直盯著針盒看。', '說話很快，呼吸有點急。', '「我第一次針灸，從昨天就好緊張……」', '脈弦而偏快。'] },
+  tired:  { label: '非常疲累，不適合針灸', exam: ['黑眼圈很深，眼神疲倦。', '頻頻打哈欠，聲音沙啞。', '「昨晚加班，只睡了三個小時。」', '脈虛而無力。'] },
+};
+const EXAMS = [['望', '看氣色'], ['聞', '聽聲音'], ['問', '問飲食睡眠'], ['切', '把脈']];
+// pref: want 想針灸／fear 怕針／none 都可以。plan: 針灸時各部位的針數。fit: 適不適合三伏／三九貼。better: 回診時說的改善情況。
+const DOC_ROSTER = {
+  am: [
+    { n: '陳伯伯', s: '陳', c: '膝蓋退化痠痛', pref: 'want', say: '「醫師，我這膝蓋上下樓梯都會痛，老樣子幫我針一針。」', plan: [['膝蓋', 3], ['小腿', 2]], fit: true, better: '上下樓梯比較不痛了' },
+    { n: '吳阿嬤', s: '吳', c: '手腳冰冷', pref: 'fear', say: '「天氣一冷手腳就冰冰的，晚上都睡不暖。我年紀大了，有點怕針。」', plan: [['腹部', 2], ['小腿', 2]], fit: true, better: '手腳沒那麼冰了' },
+    { n: '劉先生', s: '劉', c: '頭痛', pref: 'none', say: '「這幾天太陽穴一直悶悶地痛，怎麼處理都可以。」', plan: [['頭部', 2], ['手', 2]], fit: false, nofit: '這幾天才開始的頭痛是眼前的症狀，', better: '頭沒那麼痛了' },
+    { n: '蔡媽媽', s: '蔡', c: '胃口不好', pref: 'none', say: '「最近吃不太下，吃一點就飽，人也沒什麼精神。」', plan: [['腹部', 2], ['小腿', 2]], fit: true, better: '胃口比較好了' },
+    { n: '周阿姨', s: '周', c: '五十肩', pref: 'want', say: '「我右手舉不起來，梳頭髮都很困難，想針看看。」', plan: [['肩膀', 3], ['手', 2]], fit: true, better: '手可以舉高一點了' },
+  ],
+  pm: [
+    { n: '林小姐', s: '林', c: '肩頸痠痛', pref: 'want', say: '「醫師，我肩頸又緊又痛，今天可以幫我針一下嗎？」', plan: [['頸部', 2], ['肩膀', 2]], fit: true, better: '肩頸鬆多了' },
+    { n: '王阿姨', s: '王', c: '胃脹氣', pref: 'fear', say: '「我最近吃完飯肚子都脹脹的。那個……我很怕針。」', plan: [['腹部', 2], ['小腿', 2]], fit: true, better: '肚子沒那麼脹了' },
+    { n: '張同學', s: '張', c: '落枕', pref: 'none', say: '「早上起床脖子就轉不過去了，怎麼處理都可以。」', plan: [['頸部', 2], ['手', 2]], fit: false, nofit: '落枕是突然發生的急性問題，', better: '脖子可以轉了' },
+    { n: '黃先生', s: '黃', c: '鼻子過敏', pref: 'fear', say: '「我每天早上都狂打噴嚏、流鼻水。可以的話，我不太想挨針。」', plan: [['頭部', 1], ['手', 2], ['小腿', 2]], fit: true, better: '早上不太打噴嚏了' },
+    { n: '李奶奶', s: '李', c: '膝蓋痠痛', pref: 'want', say: '「我這膝蓋一變天就痠，每次來針一針就舒服多了。」', plan: [['膝蓋', 2], ['小腿', 3]], fit: true, better: '膝蓋沒那麼痠了' },
+  ],
+  ev: [
+    { n: '許小姐', s: '許', c: '肩頸緊繃', pref: 'want', say: '「每天盯電腦十幾個小時，肩頸硬得跟石頭一樣，幫我針一下。」', plan: [['頸部', 2], ['肩膀', 2]], fit: true, better: '肩頸沒那麼緊了' },
+    { n: '何同學', s: '何', c: '經痛', pref: 'fear', say: '「每次月經來都痛到沒辦法上課……可是我很怕針。」', plan: [['腹部', 2], ['小腿', 2]], fit: true, better: '這次月經來沒那麼痛了' },
+    { n: '楊先生', s: '楊', c: '胃食道逆流', pref: 'none', say: '「常常加班吃宵夜，躺下來就覺得胸口燒燒的。怎麼處理都可以。」', plan: [['腹部', 2], ['手', 2]], fit: true, better: '胸口沒那麼燒了' },
+    { n: '郭先生', s: '郭', c: '打球扭到手腕', pref: 'want', say: '「昨天打球扭到手，現在轉一下就痛，可以針嗎？」', plan: [['手', 3]], fit: false, nofit: '打球扭傷是急性的運動傷害，', better: '手腕可以出力了' },
+    { n: '蘇小姐', s: '蘇', c: '鼻子過敏', pref: 'none', say: '「換季鼻子就癢，一直打噴嚏，晚上鼻塞睡不好。」', plan: [['頭部', 1], ['手', 2], ['小腿', 2]], fit: true, better: '鼻塞改善，睡得比較好了' },
+  ],
+};
+let DPATIENTS = [];
+// 各部位在人體圖上的下針點（最多 3 個）與部位標籤位置
+const SPOTS = {
+  '頭部': [[88, 26], [112, 26], [100, 8]], '頸部': [[88, 72], [112, 72], [100, 58]], '肩膀': [[66, 94], [134, 94], [100, 96]],
+  '手': [[32, 226], [168, 226], [42, 186]], '腹部': [[84, 178], [116, 178], [100, 204]],
+  '膝蓋': [[80, 312], [120, 312], [72, 296]], '小腿': [[80, 350], [120, 350], [82, 382]],
+};
+const SPOT_LABEL = { '頭部': [182, 22], '頸部': [182, 60], '肩膀': [182, 84], '手': [-30, 256], '腹部': [186, 186], '膝蓋': [150, 316], '小腿': [150, 362] };
+function needleFigure(p, c) {
+  return `<div class="figure"><svg viewBox="-34 0 268 424" data-act="dmiss" role="group" aria-label="下針位置圖">
+    <g class="body"><circle cx="100" cy="36" r="26"/><rect x="90" y="56" width="20" height="30"/><rect x="62" y="80" width="76" height="150" rx="24"/>
+      <line x1="58" y1="98" x2="30" y2="232"/><line x1="142" y1="98" x2="170" y2="232"/><line class="leg" x1="82" y1="222" x2="80" y2="404"/><line class="leg" x1="118" y1="222" x2="120" y2="404"/></g>
+    ${p.plan.map(([a, n], ai) => `<text class="arealabel" x="${SPOT_LABEL[a][0]}" y="${SPOT_LABEL[a][1]}">${a}</text>` + Array.from({ length: n }, (_, j) => {
+      const [x, y] = SPOTS[a][j], id = ai * 10 + j;
+      return c.placed.includes(String(id))
+        ? `<g class="spot on" data-act="noop"><circle class="hit" cx="${x}" cy="${y}" r="15"/><circle class="dot" cx="${x}" cy="${y}" r="7"/></g>`
+        : `<g class="spot" data-act="dpin" data-v="${id}" role="button" tabindex="0" aria-label="在${a}下一針"><circle class="hit" cx="${x}" cy="${y}" r="15"/><circle class="dot" cx="${x}" cy="${y}" r="7"/></g>`;
+    }).join('')).join('')}
+  </svg></div>`;
+}
+
+let D = null;
+const dP = () => D.ps[D.i];
+const dTotal = () => dP().plan.reduce((s, a) => s + a[1], 0);
+const dSeen = () => D.cur.seen.filter(Boolean).length;
+const newCur = () => ({ seen: [false, false, false, false], acu: false, med: false, told: false, card: false, cardFor: '', rewrites: 0, patch: false, patchOK: false, patchNo: false, pq: null, placed: [], miss: 0, willFaint: false, faint: false, miscount: null, start: D.t });
+const stars3 = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+const dNext = () => D.ps.find((p) => p.st !== 'done');
+const dBusy = () => D.busy.find((b) => D.t >= b.from && D.t < b.to);
+// 下一位已經報到、時段也到了、診間是空的，才可以叫號
+// 第一位要等時段到；之後前一位已經治療完畢，下一位報到了就可以提早叫。pre: 已經先進診間等
+const dCallable = () => { const p = dNext(); return D.phase === 'idle' && p && (p.st === 'pre' || p.st === 'waiting' && (D.t >= p.appt || D.log.length > 0)) ? p : null; };
+const dLv = (p) => p.st !== 'waiting' ? 0 : D.t - p.appt > LATE ? 2 : D.t - p.appt > WARN ? 1 : 0;
+
+function reaction(p, c) {
+  const bad = c.seen.some(Boolean) && p.state !== 'ok';
+  if (!c.acu && !c.med && !c.patch) return ['「所以我今天什麼都不用做嗎？」', '至少要選一種處置。', true];
+  if (c.acu && bad) return [p.state === 'nervous' ? '「真的要針嗎？我心跳好快……」' : '「好……可是我現在真的有點沒力。」', '四診的線索顯示患者現在不適合針灸，硬要下針很可能暈針。'];
+  if (c.acu && p.pref === 'fear') return ['「一定要針嗎？我真的很怕……」', '患者怕針。堅持針灸的話，滿意度會下降。'];
+  if (!c.acu && p.pref === 'want' && bad) return [p.state === 'nervous' ? '「原來太緊張也不適合針灸，那今天先吃藥調理，下次放輕鬆再來。」' : '「原來這樣不適合針灸，那我下次吃飽、睡飽再來。」', '你說明了原因，患者可以接受。'];
+  if (!c.acu && p.pref === 'want') return ['「可是我今天是特地來針灸的……」', '患者期待針灸。不針的話，滿意度會下降。'];
+  return ['「好，聽醫師的。」', '患者接受這個安排。'];
+}
+
+function settle() {
+  const p = dP(), c = D.cur, bad = p.state !== 'ok', notes = [], examined = c.seen.some(Boolean), wait = c.start - p.appt;
+  let sat = 3;
+  if (wait > LATE) { sat -= 2; notes.push('超過時段 ' + Math.floor(wait) + ' 分鐘才看到診，患者等得很不耐煩。'); }
+  else if (wait > WARN) { sat -= 1; notes.push('超過時段 ' + Math.floor(wait) + ' 分鐘才看到診。'); }
+  if (c.faint) { sat -= 2; notes.push('患者暈針，很不舒服。' + (examined ? '四診其實已經看得出他不適合針灸。' : '省略四診就下針，看不出患者不適合針灸。')); }
+  else if (c.acu && bad) notes.push('患者其實' + { hungry: '空腹', tired: '很疲累', nervous: '非常緊張' }[p.state] + '，這次運氣好沒有暈針。');
+  if (!examined && !c.faint) notes.push('這次省略了四診。' + (c.acu ? '沒有確認狀態就下針，是有風險的。' : ''));
+  if (c.acu && p.pref === 'fear') { sat -= 1; notes.push('患者怕針，還是被針了。'); }
+  if (!c.acu && p.pref === 'want' && !(examined && bad)) { sat -= 1; notes.push('患者想針灸，但沒有針到，也沒聽到原因。'); }
+  if (c.miss) notes.push('下針時有 ' + c.miss + ' 次沒對準穴位，多花了 ' + c.miss * MISS_MIN + ' 分鐘。');
+  if (c.miscount) notes.push('針數報錯，重新清點多花了 ' + RECOUNT_MIN + ' 分鐘。');
+  if (c.cardLate) notes.push('患者要走了才想到健保卡還沒寫，補寫多花了 ' + CARD_LATE_MIN + ' 分鐘。');
+  else if (!cardOK(c)) notes.push(c.card ? '寫卡之後又改了處置，健保卡要重寫。請在他留針結束前回診間補寫。' : '健保卡還沒寫。要在他留針結束前回診間補寫。');
+  if (c.rewrites) notes.push('寫卡之後又改處置，健保卡重寫了 ' + c.rewrites + ' 次。');
+  const onTime = D.t <= p.appt + SLOT;
+  if (!onTime) notes.push('看完時已經超過這個時段 ' + Math.ceil(D.t - p.appt - SLOT) + ' 分鐘，下一位會被耽誤。');
+  if (!notes.length) notes.push('處置合適，也在時段內看完。');
+  if (c.patchOK) notes.push(p.n + '接受了' + PATCH.name + '，加 1 顆星。');
+  if (c.patchNo) notes.push('說明' + PATCH.name + '時有地方沒講清楚，患者決定這次先不貼。');
+  // 患者回診時的回饋
+  const did = [c.acu && !c.faint && '針灸', c.med && '吃藥', c.patchOK && '貼' + PATCH.name].filter(Boolean);
+  const fb = c.faint ? (p.state === 'nervous' ? '「那天暈針嚇到我了，下次太緊張我會先跟醫師說。」' : '「那天暈針嚇到我了，下次我會先吃飽、睡飽再來。」')
+    : '「' + did.join('、') + '之後，' + p.better + '。' + (wait > WARN ? '不過那天等得有點久。' : '') + '」';
+  return { n: p.n, sat: Math.max(0, sat), onTime, faint: c.faint, notes, patch: c.patchOK, fb };
+}
+
+function cardForgot(x) {
+  D.t += CARD_FORGOT_MIN; D.forgot++;
+  x.res.sat = Math.max(0, x.res.sat - 1);
+  x.res.notes.push('忘記寫健保卡，患者拔完針卻不能去批價，護理師跑來提醒才補寫。');
+  toast('護理師：「醫師，' + x.n + '的健保卡還沒寫，他沒辦法批價！」補寫多花 ' + CARD_FORGOT_MIN + ' 分鐘。');
+  dirty = true;
+}
+function dBegin(tut) {
+  S = null;
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const pick = () => Math.random() < 0.38 ? ['hungry', 'tired', 'nervous'][rnd(3)] : 'ok';
+  // 教學固定兩位：第一位適合針灸，第二位空腹又怕針
+  const src = tut ? DPATIENTS.slice(0, 2) : DPATIENTS, hard = HARD && !tut;
+  setLevel(hard); SLOT = hard ? 5 : 7; D_CLOSE = SHIFT.base + DPATIENTS.length * SLOT + 5;   // 一般 +40、挑戰 +30
+  const ps = src.map((p, i) => ({ ...p, state: tut ? ['ok', 'hungry'][i] : pick(), appt: SHIFT.base + i * SLOT, st: 'coming' }));
+  ps.forEach((p) => { p.arrive = p.appt - 2 - rnd(4); });
+  if (ps.every((p) => p.state === 'ok')) ps[rnd(ps.length)].state = 'hungry';
+  D = { t: D_START, ps, tut, hard, tips: {}, modal: null, phase: 'idle', i: null, cur: null, log: [], busy: [], callAt: null, selfCalls: 0, last: null, sig: '', pend: [], forgot: 0 };
+  dTick(); dirty = true; window.scrollTo(0, 0);
+}
+const DTIPS = [
+  ['start', () => true, '換你看診了', '每位患者的時段是 7 分鐘，上方的時鐘會一直走。時段卡會顯示誰已經插卡報到。第一位要等時段到了才能叫號，可以按「快轉」。'],
+  ['room', () => D.phase === 'room', '先做四診', '用望、聞、問、切看看患者現在的狀態，再決定處置。'],
+  ['bad', () => D.phase === 'room' && D.cur.seen.every(Boolean) && dP().state !== 'ok', '這位患者現在不適合針灸', '空腹、太累或非常緊張的人硬要針灸，很可能會暈針，處理要多花 ' + FAINT_MIN + ' 分鐘。可以改成只開藥。你有做四診、說得出原因，想針灸的患者也能接受。'],
+  ['decide', () => D.phase === 'room' && D.cur.seen.some(Boolean), '決定處置', '選好要不要針灸、要不要開藥，再按「告訴患者這個安排」。有人想針、有人怕針，看了患者的反應還可以改。' + (PATCH ? PATCH.when + '還可以建議' + PATCH.name + '。它是自費項目，適合呼吸道過敏、腸胃敏感、手腳冰冷、筋骨痠痛這類長期困擾的患者，同意前你要答對他的三個問題。' : '')],
+  ['card', () => D.phase === 'room' && D.cur.told && !D.cur.patch, '寫健保卡', '處置決定好、醫令輸入完，才能寫健保卡，針灸或只開藥都一樣。寫完卡又改處置的話，要重新寫一次。忘記寫的話，患者離開前還能補，但流程會被卡住。'],
+  ['acu', () => D.phase === 'acu', '下針', '圖上的圓點是要下針的穴位，一個一個點完才算完成。沒對準會多花時間。'],
+  ['count', () => D.phase === 'count', '核對針數', '下完針要把總針數告訴護理師，她拔針的時候才對得上。'],
+  ['idle', () => D.phase === 'idle' && D.log.length > 0, '叫下一位', '前一位看完了，下一位只要已經報到，就可以提早叫。護理師有空會幫你叫號；她在後面拔針、衛教，或在確認領藥號的時候沒辦法叫，你可以自己叫，免得耽誤時間。'],
+];
+function dTips() {
+  if (!D.tut || D.modal || D.phase === 'end') return;
+  const t = DTIPS.find(([k, f]) => !D.tips[k] && f());
+  if (t) { D.tips[t[0]] = true; D.modal = { title: t[2], text: t[3].replace('7 分鐘', SLOT + ' 分鐘').replace('4 分鐘', WARN + ' 分鐘').replace('8 分鐘', LATE + ' 分鐘') }; dirty = true; }
+}
+function dFinish() {
+  const p = dP(), c = D.cur;
+  // 患者要直接離開了（只開藥，或暈針後不留針）才發現沒寫卡：當場把人叫回來補寫
+  if (!cardOK(c) && (!c.acu || c.faint)) { c.card = true; c.cardFor = cardSig(c); c.cardLate = true; D.t += CARD_LATE_MIN; toast('健保卡還沒寫！把' + p.n + '叫回來補寫，多花 ' + CARD_LATE_MIN + ' 分鐘。'); }
+  const res = settle();
+  p.st = 'done'; D.log.push(res); D.last = res;
+  // 患者去留針了但還沒寫卡：要在他拔完針離開前補上
+  if (!cardOK(c)) D.pend.push({ n: p.n, res, due: D.t + 10 });
+  // 留針 10 分鐘後，護理師要到後面拔針、衛教；只開藥的患者，護理師要先確認領藥號
+  if (c.patchOK) D.busy.push({ from: D.t, to: D.t + 2, what: '在針灸區幫' + p.n + '貼' + PATCH.name });
+  if (c.acu && !c.faint) D.busy.push({ from: D.t + 10, to: D.t + 13 + Math.floor(Math.random() * 3), what: '在針灸區幫' + p.n + '拔針、衛教' });
+  else if (c.med) D.busy.push({ from: D.t, to: D.t + 1.5, what: '跟' + p.n + '確認領藥號' });
+  D.i = null; D.cur = null; D.callAt = null;
+  if (dNext()) D.phase = 'idle'; else { D.phase = 'end'; while (D.pend.length) cardForgot(D.pend.shift()); D.endT = D.t;
+    if (!D.tut) { const s = dScore(); D.rank = recordScore(D.hard ? 'dh' : 'd', s.total, s.max, rankTitle(s.total / s.max, DOC_TITLES)); } }
+  dirty = true; window.scrollTo(0, 0);
+  if (D.phase === 'idle' && dNext().st === 'pre') dCall('pre');
+}
+function dCall(by) {
+  const p = dCallable();
+  if (!p) return;
+  const pre = p.st === 'pre';
+  p.st = 'inroom'; D.i = D.ps.indexOf(p); D.cur = newCur(); D.cur.start = p.enter ?? D.t; D.phase = 'room'; D.callAt = null;
+  if (by === 'self') D.selfCalls++; else toast(pre ? p.n + '已經在診間等你了' : '護理師叫號：' + p.n + '進診間了');
+  dirty = true; window.scrollTo(0, 0);
+}
+function dTick() {
+  for (const p of D.ps) if (p.st === 'coming' && D.t >= p.arrive) { p.st = 'waiting'; toast(p.n + ' 插卡報到了'); }
+  const due = D.pend.find((x) => D.t >= x.due);
+  if (due) { D.pend.splice(D.pend.indexOf(due), 1); cardForgot(due); }
+  const busy = dBusy();
+  // 你在針灸區的時候，下一位時段到了，護理師有空就會先請他進診間等
+  if (D.phase === 'acu' || D.phase === 'count' || D.phase === 'faint') {
+    const q = D.ps[D.i + 1];
+    if (q && q.st === 'waiting' && D.t >= q.appt && !busy) { q.st = 'pre'; q.enter = D.t; toast('護理師先請' + q.n + '進診間等你'); }
+  }
+  // 護理師有空時，會在一小段時間後叫號；她在忙的時候不會叫
+  if (dCallable() && !busy) { if (D.callAt === null) D.callAt = D.t + NURSE_CALL_MIN; else if (D.t >= D.callAt) dCall('nurse'); }
+  else D.callAt = null;
+  const sig = D.phase + D.ps.map((p) => p.st[0] + dLv(p)).join('') + (dCallable() ? 1 : 0) + (busy ? busy.what : '') + D.pend.length;
+  if (sig !== D.sig) { D.sig = sig; dirty = true; }
+}
+function dStep(dt) { dTips(); if (D.phase !== 'end' && !D.modal) { D.t += dt; dTick(); } }
+function dUpdate() {
+  const ck = $('#dclock'), left = $('#dleft');
+  if (ck) ck.textContent = fmt(D.t);
+  if (left && D.i !== null) {
+    const m = dP().appt + SLOT - D.t;
+    left.textContent = m >= 0 ? '這個時段剩 ' + Math.ceil(m) + ' 分鐘' : '已超過時段 ' + Math.ceil(-m) + ' 分鐘';
+    left.classList.toggle('over', m < 0);
+  }
+}
+
+Object.assign(actions, {
+  dstart() { dBegin(false); },
+  dtutorial() { dBegin(true); },
+  dtipok() { D.modal = null; dirty = true; },
+  dself() { dCall('self'); },
+  dcard() {
+    const c = D.cur;
+    if (cardOK(c)) return;
+    if (c.card) { c.rewrites++; toast('處置改過了，醫令重新輸入，健保卡要重寫一次。'); }
+    c.card = true; c.cardFor = cardSig(c); D.t += CARD_MIN; dirty = true;
+  },
+  dfix() {
+    if (!D.pend.length) return;
+    if (D.phase !== 'idle' && D.phase !== 'room') { toast('讀卡機在診間，要回診間才能補寫。'); return; }
+    const x = D.pend.shift();
+    D.t += CARD_MIN * 2; x.res.notes.push('離開診間時忘了寫健保卡，後來有補上。'); toast(x.n + '的健保卡補寫好了'); dirty = true;
+  },
+  dskip() { const p = dNext(), to = p && (p.st === 'coming' ? p.arrive : p.appt); if (D.phase === 'idle' && p && D.t < to) { D.t = to; dTick(); dirty = true; } },
+  dexam(j) { if (!D.cur.seen[j]) { D.cur.seen[j] = true; D.t += EXAM_MIN; } D.cur.told = false; dirty = true; },
+  dtoggle(k) { const c = D.cur; c[k] = !c[k]; c.told = false; if (k === 'patch') c.patchOK = false; dirty = true; },
+  // 敷貼是自費項目：隨機抽 3 題，全部答對患者才會同意
+  dpitch() { const c = D.cur; c.pq = { list: PATCH_Q.slice().sort(() => Math.random() - 0.5).slice(0, 3), k: 0, ans: null }; D.phase = 'pitch'; dirty = true; window.scrollTo(0, 0); },
+  dpans(k) { if (D.cur.pq.ans === null) { D.cur.pq.ans = Number(k); dirty = true; } },
+  dpnext() {
+    const c = D.cur, q = c.pq.list[c.pq.k], p = dP();
+    dirty = true; window.scrollTo(0, 0);
+    if (c.pq.ans !== q.a) { c.patch = false; c.patchNo = true; c.told = false; D.phase = 'room'; toast(p.n + '：「我再考慮看看好了。」這次先不貼' + PATCH.name + '。'); return; }
+    if (c.pq.k < 2) { c.pq.k++; c.pq.ans = null; return; }
+    c.patchOK = true; c.patchNo = false; D.phase = 'room'; toast(p.n + '：「聽起來不錯，那我試試看。」標記好敷貼位置，護理師會幫他敷貼、衛教，再預約下次回診。');
+  },
+  dtell() { D.cur.told = true; dirty = true; },
+  dgo() {
+    if (D.cur.patchOK) D.t += 0.5;   // 在穴位上做標記
+    if (!D.cur.acu) { dFinish(); return; }
+    D.cur.willFaint = dP().state !== 'ok' && Math.random() < FAINT_RATE; D.cur.placed = []; D.phase = 'acu';
+    dirty = true; window.scrollTo(0, 0);
+  },
+  dback() { D.phase = 'room'; D.cur.told = false; dirty = true; window.scrollTo(0, 0); },
+  dpin(k) {
+    const c = D.cur;
+    if (c.placed.includes(k)) return;
+    c.placed.push(k); D.t += PIN_MIN; dirty = true;
+    // 不適合針灸的患者，針到一半就暈針
+    if (c.willFaint && c.placed.length >= Math.ceil(dTotal() / 2)) { c.faint = true; D.t += FAINT_MIN; D.phase = 'faint'; window.scrollTo(0, 0); }
+  },
+  dmiss() { D.cur.miss++; D.t += MISS_MIN; toast('沒有對準穴位，重新定位多花 ' + MISS_MIN + ' 分鐘。'); dirty = true; },
+  noop() {},
+  dneedled() { D.phase = 'count'; dirty = true; window.scrollTo(0, 0); },
+  dcount(v) { if (D.cur.miscount === null) { D.cur.miscount = Number(v) !== dTotal(); if (D.cur.miscount) D.t += RECOUNT_MIN; dirty = true; } },
+  ddone() { dFinish(); },
+});
+
+function dStrip() {
+  const b = dBusy(), label = { coming: '未到', waiting: '已報到', pre: '在診間等', inroom: '看診中', done: '完成' };
+  return `<div class="slots" aria-label="候診現況">${D.ps.map((p) => `<span class="slot ${p.st === 'done' ? 'done' : ''} ${p.st === 'inroom' ? 'now' : ''} ${dLv(p) ? 'lv' + dLv(p) : ''}"><b>${fmt(p.appt)}</b>${p.n}<small>${label[p.st]}${dLv(p) ? '，久等' : ''}</small></span>`).join('')}</div>
+    <p class="nurse ${b ? 'busy' : ''}">護理師：${b ? '正' + b.what + '，暫時沒辦法叫號' : '在診間外待命，時間到會幫你叫號'}</p>
+    ${D.pend.length ? `<button class="btn small urgent" data-act="dfix">補寫${D.pend[0].n}的健保卡（他拔針前要寫好）</button>` : ''}`;
+}
+
+function viewDoctor() {
+  if (D.phase === 'end') return viewDoctorEnd();
+  const p = D.i === null ? null : dP(), c = D.cur;
+  let body;
+  if (D.phase === 'idle') {
+    const nx = dNext(), call = dCallable(), b = dBusy(), r = D.last;
+    body = `${r ? `<div class="assess"><b>${r.n}看完了　滿意度 <span class="stars">${stars3(r.sat)}</span>　${r.onTime ? '時段內完成，加 1 顆星' : '超過時段'}</b>
+        <ul class="plain">${r.notes.map((t) => `<li>${t}</li>`).join('')}</ul></div>` : ''}
+      ${call
+        ? (b ? `<p class="hint alert">可以叫${nx.n}了，但護理師${'正' + b.what}，沒辦法叫號。</p><button class="btn" data-act="dself">自己叫${nx.n}進來</button>`
+             : `<p class="hint">${nx.n}已經報到，護理師正要叫號。</p><button class="btn ghost" data-act="dself">不等了，自己叫${nx.n}進來</button>`)
+        : `<p class="hint">${nx.st === 'waiting' ? nx.n + '已經插卡報到，時段是 ' + fmt(nx.appt) + '。今天第一位要等時段到了才能叫號。' : '下一位是 ' + fmt(nx.appt) + ' 的' + nx.n + '，還沒到診所。'}</p>
+           <button class="btn ghost" data-act="dskip">休息一下，快轉到${nx.st === 'waiting' ? ' ' + fmt(nx.appt) : '他報到'}</button>`}`;
+  } else if (D.phase === 'room') {
+    const [line, note, blocked] = c.told ? reaction(p, c) : [];
+    const st = STATES[p.state];
+    body = `<p class="say">${playerName ? p.say.replace('「醫師', '「' + esc(playerName) + '醫師') : p.say}</p>
+      <h2>四診</h2>
+      <p class="note">望、聞、問、切各花 ${EXAM_MIN} 分鐘，可以看出患者現在適不適合針灸。也可以省略直接決定，但要承擔風險。</p>
+      <div class="exams">${EXAMS.map(([k, label], j) => c.seen[j]
+        ? `<div class="exam open"><b>${k}</b><span>${st.exam[j]}</span></div>`
+        : `<button class="exam" data-act="dexam" data-v="${j}"><b>${k}</b><span>${label}</span></button>`).join('')}</div>
+      ${c.seen.every(Boolean) ? `<p class="assess ${p.state === 'ok' ? '' : 'bad'}"><b>四診合參：${st.label}</b></p>` : ''}
+      <h2>今天怎麼處置？</h2>
+      <div class="toggles ${PATCH ? 'three' : ''}">
+        <button class="toggle" data-act="dtoggle" data-v="acu" aria-pressed="${c.acu}">針灸<small>${c.acu ? '要針' : '不針'}</small></button>
+        <button class="toggle" data-act="dtoggle" data-v="med" aria-pressed="${c.med}">開藥<small>${c.med ? '要開' : '不開'}</small></button>
+        ${PATCH ? `<button class="toggle" data-act="dtoggle" data-v="patch" aria-pressed="${c.patch}">${PATCH.name}<small>${c.patchOK ? '患者同意' : c.patch ? '要建議' : '自費，不建議'}</small></button>` : ''}
+      </div>
+      ${!c.told ? `<button class="btn" data-act="dtell">告訴患者這個安排</button>`
+        : `<p class="say">${line}</p><p class="note">${note} 想調整的話，直接改上面的選擇。</p>
+          ${blocked ? '' : c.patch && !c.patchOK
+            ? (p.fit
+              ? `<p class="say">「${PATCH.name}？那是要自費的嗎？我不太了解……」</p><button class="btn" data-act="dpitch">向患者說明${PATCH.name}（要答對 3 題）</button>`
+              : `<p class="say">「我這個問題也要貼${PATCH.name}嗎？」</p><p class="note">${p.nofit || ''}${PATCH.name}是調理體質的預防療法，適合呼吸道過敏、腸胃敏感、手腳冰冷、宮寒經痛、筋骨痠痛、容易疲勞這類長期的困擾。${p.n}這次不適合，請取消這個選項。</p>`)
+            : `<button class="cardbtn ${cardOK(c) ? 'ok' : ''}" data-act="dcard" ${cardOK(c) ? 'disabled' : ''}><b>健保卡</b><span>${cardOK(c) ? '醫令已輸入，寫卡完成' : c.card ? '處置改過了，要重新寫卡' : '處置決定了，輸入醫令後寫卡'}</span></button>
+              <button class="btn" data-act="dgo">${c.acu ? '就這樣，帶患者去針灸區' : c.patch ? '就這樣，標記穴位，請護理師敷貼' : '就這樣，開藥，請護理師給領藥號'}</button>`}`}`;
+  } else if (D.phase === 'pitch') {
+    const q = c.pq.list[c.pq.k], done = c.pq.ans !== null, ok = c.pq.ans === q.a;
+    body = `<h2>向${p.n}說明${PATCH.name}（${c.pq.k + 1} / 3）</h2>
+      ${c.pq.k === 0 ? `<p class="assess">${PATCH.name}${PATCH_INFO}</p>` : ''}
+      <p class="note">${PATCH.name}是自費項目，患者可以拒絕。三題都答對，他才會同意。</p>
+      <p class="say">${q.q}</p>
+      <div class="opts">${q.o.map((o, k) => `<button class="opt ${done && k === q.a ? 'right' : ''} ${done && k === c.pq.ans && k !== q.a ? 'miss' : ''}" data-act="dpans" data-v="${k}" ${done ? 'disabled' : ''}>${o}</button>`).join('')}</div>
+      ${done ? `<p class="verdict ${ok ? 'good' : 'bad'}">${ok ? '說明得很清楚。' : '這樣說不太對。'}</p><p>${q.x}</p>
+        <button class="btn" data-act="dpnext">${!ok ? '患者還是有疑慮，回到診間' : c.pq.k < 2 ? '下一個問題' : '患者聽懂了，回到診間'}</button>` : ''}`;
+  } else if (D.phase === 'acu') {
+    const total = dTotal(), done = c.placed.length;
+    body = `<h2>針灸區：把針下完</h2>
+      <p class="note">圖上每個圓點是一個要下針的穴位，點一下就是下一針（${PIN_MIN} 分鐘）。全部下完才算完成治療，沒對準會多花時間。</p>
+      ${needleFigure(p, c)}
+      <p><b>已下 ${done} / ${total} 針</b>　${p.plan.map(([a, n], ai) => a + ' ' + c.placed.filter((id) => Math.floor(id / 10) === ai).length + '/' + n).join('、')}</p>
+      <div class="row">${done === total ? '<button class="btn" data-act="dneedled">針都下好了</button>' : ''}
+        ${done === 0 ? '<button class="btn ghost" data-act="dback">回診間改安排</button>' : ''}</div>`;
+  } else if (D.phase === 'faint') {
+    body = `<p class="kicker">突發狀況</p><h2>${p.n}暈針了</h2>
+      <p class="say">「醫師……我頭好暈，想吐……」</p>
+      <p>患者臉色發白、冒冷汗。你立刻把針全部拔掉，讓他躺平休息、喝點溫水。</p>
+      <div class="assess bad"><span>事後詢問：${STATES[p.state].exam[2]}</span><b>${STATES[p.state].label}</b></div>
+      <p class="note">處理暈針花了 ${FAINT_MIN} 分鐘，這次針灸也沒有完成。候診的患者都被耽誤了。</p>
+      <button class="btn" data-act="ddone">患者恢復了，回診間</button>`;
+  } else {
+    const total = dTotal(), opts = [total, total + 1, total > 1 ? total - 1 : total + 2], order = opts.map((_, k) => opts[(k + D.i) % 3]);
+    const done = c.miscount !== null;
+    body = `<h2>核對針數</h2>
+      <p>下完針，要把總針數告訴護理師，拔針的時候才對得上。</p>
+      <p class="assess">${p.plan.map(([a, n]) => a + ' ' + n + ' 針').join('、')}</p>
+      <p>一共下了幾針？</p>
+      <div class="opts">${order.map((v) => `<button class="opt ${done && v === total ? 'right' : ''}" data-act="dcount" data-v="${v}" ${done ? 'disabled' : ''}>${v} 針</button>`).join('')}</div>
+      ${done ? `<p class="verdict ${c.miscount ? 'bad' : 'good'}">${c.miscount ? '數錯了，正確是 ' + total + ' 針。重新清點多花了 ' + RECOUNT_MIN + ' 分鐘。' : '正確。護理師記下了 ' + total + ' 針。'}</p>
+        <p class="note">患者留針 10 分鐘，時間到護理師會去拔針、衛教，那時候她沒辦法幫你叫號。下一位如果已經先進診間等，你一回去就開始看診。</p>
+        <button class="btn" data-act="ddone">回診間，看下一位</button>` : ''}`;
+  }
+  return `<header class="bar"><span class="clock" id="dclock"></span>
+      <span class="meta"><span class="role">${roleName('醫師')}${D.hard ? '・挑戰' : ''}</span>　${p ? `<b>${p.n}</b>・${p.c}` : '<b>診間是空的</b>'}<br><span id="dleft"></span></span>
+      <button class="btn small ghost" data-act="home">離開</button></header>
+    <div class="case">${dStrip()}${body}</div>
+    ${D.modal ? `<div class="veil"><div class="dialog" role="dialog" aria-label="教學">
+      <p class="kicker">試玩教學</p><h3>${D.modal.title}</h3><p>${D.modal.text}</p>
+      <button class="btn" data-act="dtipok">知道了</button></div></div>` : ''}`;
+}
+
+function dScore() {
+  const n = D.log.length, sat = D.log.reduce((s, r) => s + r.sat, 0), onT = D.log.filter((r) => r.onTime).length;
+  const late = Math.ceil(D.endT - D_CLOSE), bonus = late <= 0 ? 3 : 0, faint = D.log.filter((r) => r.faint).length;
+  const pat = D.log.filter((r) => r.patch).length, fitN = PATCH ? D.ps.filter((p) => p.fit).length : 0;
+  const total = sat + onT + bonus + pat, max = n * 4 + 3 + fitN;
+  return { n, sat, onT, late, bonus, faint, pat, fitN, total, max };
+}
+function viewDoctorEnd() {
+  if (D.tut) return `<div class="case"><p class="kicker">試玩教學</p><h1>教學完成</h1>
+    <p class="lead">流程都走過一遍了。正式看診有五位患者，每局會有人空腹或太累，護理師也會有忙不過來的時候。</p>
+    <ul class="notes">${D.log.map((r) => `<li><b>${r.n}</b>　滿意度 ${stars3(r.sat)}<br>${r.notes.join(' ')}</li>`).join('')}</ul>
+    <div class="row"><button class="btn" data-act="dstart">開始正式看診</button><button class="btn ghost" data-act="home">回到首頁</button></div></div>`;
+  const { n, sat, onT, late, bonus, faint, pat, fitN, total, max } = dScore();
+  return `<div class="case"><p class="kicker">${roleName('醫師')}・${D.hard ? '挑戰模式' : '醫師模式'}</p><h1>${SHIFT.name}結束了</h1>
+    <p class="score">${total} <small>/ ${max} 顆星</small></p>
+    <p class="title">${playerName ? esc(playerName) + '的' : ''}稱號：${rankTitle(total / max, DOC_TITLES)}</p>
+    <dl class="tally">
+      <dt>滿意度</dt><dd>${sat} / ${n * 3} 顆星</dd>
+      <dt>時段內看完</dt><dd>${onT} / ${n} 位，加 ${onT} 顆星</dd>
+      <dt>下班時間</dt><dd>${fmt(D.endT)}（${SHIFT.name}到 ${fmt(D_CLOSE)}）</dd>
+      <dt>護理師</dt><dd>${bonus ? '準時下班，很開心。加 3 顆星' : '跟著加班了 ' + late + ' 分鐘'}</dd>
+      <dt>健保卡</dt><dd>${D.forgot ? '有 ' + D.forgot + ' 次忘記寫，被護理師提醒' : '沒有漏寫到患者離開'}</dd>
+      ${PATCH ? `<dt>${PATCH.name}</dt><dd>${pat} / ${fitN} 位適合的患者同意，加 ${pat} 顆星</dd>` : ''}
+      <dt>自己叫號</dt><dd>${D.selfCalls} 次</dd>
+      <dt>暈針</dt><dd>${faint} 次</dd>
+    </dl>
+    ${D.rank ? rankBlock(D.hard ? 'dh' : 'd', D.rank) : ''}
+    <h2>患者回診時說</h2>
+    <ul class="notes">${D.log.map((r) => `<li><b>${r.n}</b>${r.fb}</li>`).join('')}</ul>
+    <p class="takeaway">醫師每次都要在患者的意願、身體狀態和看診時間之間取捨，護理師同時要顧候診區和針灸區。來針灸前請穿寬鬆的衣服、不要空腹；如果很累、很緊張或身體不舒服，請先告訴醫師或護理師。留針時不要任意改變姿勢，頭暈、噁心、冒冷汗要馬上說。也請準時報到；怕針可以直接告訴醫師。</p>
+    <div class="row"><button class="btn" data-act="dstart">再看一次${SHIFT.name}</button>${otherShifts('d')}
+      <button class="btn ghost" data-act="tutorial">換當護理師</button><button class="btn ghost" data-act="home">回到首頁</button></div>
+    <p class="fine">遊戲內容僅供衛教參考，不能取代醫師的診斷與指示。</p></div>`;
+}
+
+function render() {
+  dirty = false;
+  $('#app').innerHTML = D ? viewDoctor() : !S ? (boardView ? viewBoard() : viewIntro()) : S.screen === 'result' ? viewResult() : viewGame();
+  update();
+}
+
+function update() {
+  if (D) { dUpdate(); return; }
+  if (!S || S.screen !== 'game') return;
+  $('#clock').textContent = fmt(S.t);
+  const [text, alert] = hintText(), h = $('#hint');
+  if (h.textContent !== text) { h.textContent = text; h.classList.toggle('alert', alert); }
+  for (const el of document.querySelectorAll('[data-prog]')) {
+    const p = S.ps[el.dataset.prog];
+    el.style.width = Math.min(100, (S.t - p.from) / p.consult * 100) + '%';
+  }
+  for (const el of document.querySelectorAll('[data-ring]')) {
+    const p = S.ps[el.dataset.ring], left = Math.max(0, p.until - S.t);
+    el.style.setProperty('--p', 1 - left / RETAIN_MIN);
+    el.firstElementChild.textContent = Math.ceil(left);
+  }
+  for (const el of document.querySelectorAll('[data-wait]')) {
+    const p = S.ps[el.dataset.wait], w = Math.floor(waitOf(p));
+    el.textContent = p.lv ? '　已超過時段 ' + w + ' 分鐘' + (p.lv === 2 ? '，扣分中' : '') : '';
+  }
+  for (const el of document.querySelectorAll('[data-over]')) {
+    const over = Math.floor(S.t - S.ps[el.dataset.over].until);
+    el.textContent = over > 0 ? '已超過 ' + over + ' 分鐘' : '時間到';
+  }
+}
+
+// 三個診次：早診 08:30、午診 14:00、晚診 18:00。開啟時依現實時間預選
+const SHIFTS = {
+  am: { key: 'am', name: '早診', base: 8 * 60 + 30, note: '早診 08:30 開始，來的多半是長輩和退休族。', nurse: NURSE_ROSTER.am, doctor: DOC_ROSTER.am, empty: [21, 42, 49] },
+  pm: { key: 'pm', name: '午診', base: 14 * 60, note: '午診 14:00 開始，各個年齡層都有。', nurse: NURSE_ROSTER.pm, doctor: DOC_ROSTER.pm, empty: [14, 35, 49] },
+  ev: { key: 'ev', name: '晚診', base: 18 * 60, note: '晚診 18:00 開始，下班、下課的上班族和學生比較多。', nurse: NURSE_ROSTER.ev, doctor: DOC_ROSTER.ev, empty: [28, 42, 49] },
+};
+const NOW_SHIFT = (() => { const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); return m < 12 * 60 ? 'am' : m < 17 * 60 + 30 ? 'pm' : 'ev'; })();
+let SHIFT = null;
+function applyShift(k) {
+  SHIFT = SHIFTS[k];
+  const b = SHIFT.base;
+  START = b - 5; CLOSE = b + 60; CUTOFF = CLOSE - 30;
+  D_START = b - 2; D_CLOSE = b + 40;
+  PATIENTS = SHIFT.nurse; DPATIENTS = SHIFT.doctor;
+  EMPTY_SLOTS = SHIFT.empty.map((x) => b + x);
+}
+applyShift(NOW_SHIFT);
+Object.assign(actions, {
+  shift(k) { applyShift(k); dirty = true; },
+  level(v) { HARD = v === '1'; try { localStorage.setItem('clinic-hard', HARD ? '1' : '0'); } catch (e) {} dirty = true; },
+  go(v) { const [mode, k] = v.split(':'); applyShift(k); if (mode === 'd') actions.dstart(); else actions.start(2); },
+});
+
+let last = performance.now();
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(0.5, (now - last) / 1000);
+  last = now;
+  if (D) dStep(dt / D_SEC);
+  if (S && S.screen === 'game') checkTips();
+  if (S && S.screen === 'game' && !S.paused && !S.modal) step(dt / S.secPerMin);
+  if (dirty) render(); else update();
+}, 100);
+render();
+</script>
+
+</body>
+</html>
