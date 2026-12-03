@@ -262,12 +262,754 @@ table.rank { width: 100%; border-collapse: collapse; font-size: 16px; }
 .verdict { font-weight: 700; } .verdict.good { color: var(--jade); } .verdict.bad { color: var(--cinnabar); }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 30; max-width: min(92vw, 460px);
   background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-size: 16px; text-align: center; }
+
+/* ---------- visual design system (editorial flat SVG) ---------- */
+.ico { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; display: inline-block; }
+.ico.lg { width: 1.45em; height: 1.45em; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.btn svg.ico { width: 1.1em; height: 1.1em; }
+.hint { gap: 10px; }
+.hint-ico { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--jade-soft); color: var(--jade); display: grid; place-items: center; }
+.hint.alert .hint-ico { background: var(--cinnabar); color: var(--surface); }
+
+/* Character avatars + micro-expressions */
+.ava { position: relative; overflow: visible; padding: 0; background: var(--jade-soft); border: 1.5px solid color-mix(in srgb, var(--jade) 25%, transparent); }
+.ava svg.portrait { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.ava.doc { background: color-mix(in srgb, var(--doctor) 14%, var(--surface)); border-color: color-mix(in srgb, var(--doctor) 45%, transparent); }
+.ava.nurse-ava { background: var(--jade-soft); border-color: color-mix(in srgb, var(--jade) 45%, transparent); }
+.ava.sm { width: 34px; height: 34px; }
+.ava.lg { width: 54px; height: 54px; }
+.ava.warn { border-color: var(--amber); background: var(--amber-soft); }
+.ava.urgent { border-color: var(--cinnabar); background: var(--cinnabar-soft); }
+.mood-tag { position: absolute; right: -4px; top: -4px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; line-height: 1; border: 1.5px solid var(--surface); }
+.mood-tag.warn { background: var(--amber); color: #fff; }
+.mood-tag.urgent { background: var(--cinnabar); color: #fff; }
+.mood-tag.happy { background: var(--jade); color: #fff; }
+.mood-tag.dizzy { background: var(--cinnabar); color: #fff; }
+
+/* Treatment & visit tags */
+.tags { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.tag-pill { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.45; background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+.tag-pill.acu { background: color-mix(in srgb, var(--doctor) 12%, var(--surface)); color: var(--doctor); border-color: color-mix(in srgb, var(--doctor) 35%, transparent); }
+.tag-pill.med { background: var(--jade-soft); color: var(--jade); border-color: color-mix(in srgb, var(--jade) 35%, transparent); }
+.tag-pill.patch { background: var(--amber-soft); color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
+.tag-pill.missed { background: var(--cinnabar-soft); color: var(--cinnabar); border-color: color-mix(in srgb, var(--cinnabar) 45%, transparent); }
+.tag-pill svg.ico { width: 13px; height: 13px; vertical-align: 0; }
+
+
+
+/* Enhanced room & bed visual scenes */
+.bed-scene { width: 100%; max-width: 92px; height: 48px; display: block; margin: 2px auto 0; }
+.bed-pills { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); background: var(--bg); padding: 2px 8px; border-radius: 999px; }
+.room-scene { display: flex; align-items: center; gap: 12px; }
+.room-desk { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--bg); display: grid; place-items: center; color: var(--jade); border: 1px solid var(--line); }
+.room.away .room-desk { color: var(--muted); border-style: dashed; background: transparent; }
+
+/* Unified human body SVG (Doctor needling + Nurse pull + Nurse patch) */
+.figure { position: relative; padding: 32px 10px 10px; }
+.figure .body path, .figure .body circle, .figure .body rect { fill: var(--jade-soft); stroke: color-mix(in srgb, var(--jade) 32%, transparent); stroke-width: 1.5; }
+.figure .body path.arm { fill: none; stroke: var(--jade-soft); stroke-width: 20; stroke-linecap: round; }
+.figure .body path.leg { fill: none; stroke: var(--jade-soft); stroke-width: 26; stroke-linecap: round; }
+.figure .body .guide { fill: none; stroke: color-mix(in srgb, var(--jade) 22%, transparent); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.figure .view-badge { position: absolute; left: 10px; top: 8px; font-size: 12px; font-weight: 700; color: var(--muted); background: var(--bg); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.body-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.body-dual .figure { padding: 32px 4px 8px; }
+.body-dual .figure svg { width: 100%; max-width: 190px; }
+.figure.compact svg { width: min(100%, 250px); max-height: 295px; }
+.spot { cursor: pointer; }
+.spot .hit { fill: transparent; }
+.spot .dot { fill: var(--surface); stroke: var(--cinnabar); stroke-width: 2.5; transition: transform .12s; }
+.spot .pulse-ring { fill: none; stroke: var(--cinnabar); stroke-width: 1.5; opacity: .45; }
+.spot.on { cursor: default; }
+.spot.on .dot { fill: var(--doctor); stroke: var(--doctor); }
+.spot.pulled { cursor: default; }
+.spot.pulled .dot { fill: var(--jade-soft); stroke: var(--jade); stroke-width: 2; stroke-dasharray: 3 2; }
+.spot.patch-mark .dot { fill: var(--surface); stroke: var(--cinnabar); stroke-width: 2.5; stroke-dasharray: 4 3; }
+.spot.patch-on { cursor: default; }
+.needle-pin-g { pointer-events: none; }
+
+/* Nurse needle verification tray */
+.tray { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.tray-hd { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.tray-hd b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.tray-slots { display: flex; flex-wrap: wrap; gap: 6px; }
+.tray-slot { width: 30px; height: 30px; border-radius: 8px; border: 1.5px dashed var(--line); background: var(--surface); display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+.tray-slot.filled { border-style: solid; border-color: var(--jade); background: var(--jade-soft); color: var(--jade); }
+.tray.bad { border-color: var(--cinnabar); background: var(--cinnabar-soft); }
+
+/* Mobile-safe dialog & health-education visual card */
+.dialog { max-height: min(90dvh, 780px); overflow-y: auto; overscroll-behavior: contain; }
+.dialog-head { display: flex; align-items: center; gap: 12px; }
+.dialog-head h3 { flex: 1; }
+.edu-card { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+.edu-card.good { background: var(--jade-soft); border-color: color-mix(in srgb, var(--jade) 40%, transparent); }
+.edu-card svg.edu-art { width: 88px; height: 64px; flex: none; display: block; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.edu-card .edu-body { display: grid; gap: 4px; font-size: 15px; line-height: 1.45; }
+@media (max-width: 390px) {
+  .dialog { padding: 16px 14px; gap: 10px; }
+  .edu-card { grid-template-columns: 1fr; justify-items: center; text-align: left; }
+  .edu-card svg.edu-art { width: 132px; height: 74px; }
+}
+
+/* Doctor Four Exams, Contraindication Stamp, NHI Card, Rx Slip */
+.exam { grid-template-columns: 44px 1fr; gap: 10px; }
+.exam-badge { width: 42px; height: 42px; border-radius: 12px; background: var(--jade-soft); color: var(--jade); display: grid; place-items: center; flex: none; position: relative; }
+.exam-badge svg { width: 24px; height: 24px; }
+.exam-title { display: flex; align-items: baseline; gap: 6px; }
+.exam-title b { font-size: 20px; }
+.exam-title small { color: var(--muted); font-size: 13px; }
+.exam.open .exam-badge { background: var(--bg); color: var(--muted); }
+.contra-stamp { display: flex; align-items: center; gap: 12px; }
+.contra-icon { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--cinnabar); color: var(--surface); display: grid; place-items: center; }
+.assess:not(.bad) .contra-icon { background: var(--jade); color: var(--jade-ink); }
+.toggle { gap: 4px; padding: 10px 6px; }
+.toggle-ico { width: 28px; height: 28px; display: grid; place-items: center; color: var(--muted); }
+.toggle[aria-pressed="true"] .toggle-ico { color: var(--jade); }
+.cardbtn { gap: 14px; padding: 10px 14px; }
+.nhi-mini { flex: none; width: 58px; height: 38px; border-radius: 7px; background: linear-gradient(135deg, var(--doctor), color-mix(in srgb, var(--doctor) 78%, #10203a)); color: var(--doctor-ink); padding: 5px 6px; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.nhi-mini .chip { width: 12px; height: 9px; border-radius: 2px; background: #e8c468; }
+.nhi-mini span { font-size: 10px; font-weight: 700; letter-spacing: .08em; opacity: .95; }
+.nhi-mini .led { position: absolute; right: 5px; top: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+.cardbtn.ok .nhi-mini { background: linear-gradient(135deg, var(--jade), color-mix(in srgb, var(--jade) 80%, #0b3328)); }
+.cardbtn.ok .nhi-mini .led { background: #7ef2b8; }
+.nurse { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
+
+/* Prescription slip upgrade */
+.rx-slip { flex: none; width: 130px; border-radius: 10px; background: var(--surface); border: 2px solid var(--doctor); color: var(--doctor); overflow: hidden; display: grid; }
+.rx-slip-top { background: var(--doctor); color: var(--doctor-ink); font-size: 12px; font-weight: 700; letter-spacing: .12em; padding: 4px 10px; display: flex; align-items: center; justify-content: space-between; }
+.rx-slip-body { padding: 10px; text-align: center; display: grid; gap: 2px; border-top: 2px dashed var(--bg); }
+.rx-slip-body b { font-family: var(--display); font-size: 28px; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rx-slip-body small { font-size: 11px; color: var(--muted); }
+
+/* Home screen hero & role cards */
+.hero-wrap { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.hero-art { flex: none; width: 92px; height: 84px; display: block; }
+.shift-ico { width: 24px; height: 24px; color: var(--muted); display: grid; place-items: center; }
+.shift[aria-pressed="true"] .shift-ico { color: var(--jade); }
+.role-grid { display: grid; gap: 14px; }
+.role-card { display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; padding: 16px; border-radius: 18px; background: var(--surface); border: 1.5px solid var(--line); }
+.role-card-art { width: 76px; height: 88px; border-radius: 14px; background: var(--bg); display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line); }
+.role-card-body { display: grid; gap: 8px; }
+.role-card-body h2 { font-size: 24px; display: flex; align-items: center; gap: 8px; }
+.role-card-body p { font-size: 15px; color: var(--muted); }
+@media (max-width: 420px) { .role-card { grid-template-columns: 64px 1fr; gap: 12px; padding: 14px; } .role-card-art { width: 64px; height: 76px; } }
+
+/* Result screen: Cinnabar Seal Stamp + Patient Feedback Cards */
+.result-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1.5px solid var(--line); }
+.result-hero-main { display: grid; gap: 6px; }
+.seal-wrap { flex: none; transform: rotate(-6deg); filter: drop-shadow(0 2px 4px rgba(0,0,0,.06)); }
+.seal-wrap svg { width: 92px; height: 92px; display: block; }
+.star-row { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
+.star-row svg { width: 18px; height: 18px; }
+.notes li.fb-card { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; }
+.fb-card .fb-body { display: grid; gap: 3px; flex: 1; }
+.recap-pt { display: inline-flex; align-items: center; gap: 8px; }
+.faint-banner { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: var(--r); background: var(--cinnabar-soft); border: 1.5px solid var(--cinnabar); }
+.slot .slot-tags { display: inline-flex; gap: 2px; margin-left: 3px; vertical-align: middle; }
+.slot .slot-tags svg { width: 12px; height: 12px; }
+
+/* Mobile compact density: keep 候診區 + 診間 + 針灸區 visible with minimal scrolling */
+@media (max-width: 640px) {
+  body { font-size: 15px; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); padding-block: 0 20px; }
+  .bar { gap: 8px; padding-block: 6px; }
+  .clock { font-size: 30px; }
+  .bar .meta { font-size: 13px; }
+  .hint { margin-block: 6px; padding: 7px 10px; min-height: 40px; font-size: 14px; gap: 8px; }
+  .hint-ico { width: 24px; height: 24px; }
+  .sched { font-size: 12px; margin-bottom: 4px; }
+  .slots { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 5px; margin-bottom: 8px; padding-bottom: 2px; max-width: 100%; min-width: 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .case > * { min-width: 0; max-width: 100%; }
+  .slots::-webkit-scrollbar { display: none; }
+  .slot { flex: none; min-width: 68px; padding: 4px 6px; font-size: 12px; line-height: 1.2; border-radius: 8px; }
+  .slot b { font-size: 11px; }
+  .slot small { font-size: 11px; }
+  .floor { gap: 10px; }
+  .zone h2 { font-size: 17px; margin-bottom: 5px; gap: 6px; }
+  .zone h2 span { font-size: 12px; }
+  .list { gap: 6px; }
+  .pt { padding: 7px 9px; min-height: 52px; gap: 9px; }
+  .pt.upcoming { min-height: 36px; font-size: 13px; padding: 6px 9px; }
+  .pt .who small { font-size: 12px; }
+  .ava { width: 36px; height: 36px; }
+  .ava.lg { width: 46px; height: 46px; }
+  .btn.small { min-height: 38px; padding: 4px 11px; font-size: 13px; }
+  .room { padding: 8px 10px; min-height: 54px; gap: 6px; }
+  .room-scene { gap: 9px; font-size: 14px; }
+  .room-desk { width: 34px; height: 34px; border-radius: 9px; }
+  .bedgrid { gap: 6px; }
+  .bed { padding: 7px 4px; gap: 4px; min-height: 138px; border-radius: 12px; }
+  .bed .no { font-size: 14px; }
+  .bed .name { font-size: 14px; }
+  .bed .state { font-size: 12px; }
+  .bed-scene { height: 34px; max-width: 72px; margin: 0 auto; }
+  .bed-pills { font-size: 11px; padding: 1px 6px; }
+  .ring { width: 52px; height: 52px; }
+  .ring b { width: 40px; height: 40px; font-size: 19px; }
+  /* Doctor mode compact on mobile */
+  .case { gap: 10px; padding-block: 10px; }
+  .case h2 { font-size: 19px; }
+  .note { font-size: 13px; }
+  .say { padding: 9px 11px; font-size: 15px; }
+  .nurse { padding: 6px 10px; font-size: 13px; gap: 8px; }
+  .exams { gap: 6px; }
+  .exam { min-height: 52px; padding: 6px 8px; grid-template-columns: 34px 1fr; gap: 8px; font-size: 13px; }
+  .exam-badge { width: 34px; height: 34px; border-radius: 9px; }
+  .exam-badge svg { width: 19px; height: 19px; }
+  .exam-title b { font-size: 17px; }
+  .toggle { min-height: 64px; font-size: 20px; padding: 6px 4px; gap: 2px; }
+  .toggles.three .toggle { font-size: 18px; }
+  .toggle small { font-size: 12px; }
+  .toggle-ico { width: 22px; height: 22px; }
+  .cardbtn { min-height: 46px; padding: 7px 10px; gap: 10px; font-size: 14px; }
+  .figure { padding: 28px 8px 8px; }
+  .figure svg { max-height: 310px; }
+  .figure.compact svg { max-height: 235px; }
+}
 </style>
 
 <div id="app"></div>
 <div id="toast" class="toast" role="status" hidden></div>
 
 <script>
+/* ---------- visual svg assets (editorial flat SVG) ---------- */
+const ICONS = {
+  sunrise: '<path d="M4 17h16M12 5v3M6.3 9.3l2.1 2.1M17.7 9.3l-2.1 2.1M8 17a4 4 0 0 1 8 0"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/>',
+  moon: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/>',
+  leaf: '<path d="M5 19c2-9 7-13 14-14-1 7-5 12-14 14Z"/><path d="M5 19l6-6"/>',
+  bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6l1-7Z"/>',
+  acu: '<path d="M18.5 4.5l1 1M16.5 6.5l1 1M19 5L6 18"/><path d="M15 5l4 4" stroke-width="2.2"/><circle cx="5.5" cy="18.5" r="1.2" fill="currentColor" stroke="none"/>',
+  med: '<rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M5 9h14M12 12v5M9.5 14.5h5"/>',
+  patch: '<rect x="4" y="4" width="16" height="16" rx="3.5" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity=".22"/>',
+  rx: '<path d="M6 4h12v16l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 20V4Z"/><path d="M9 9h6M9 13h4"/>',
+  card: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><rect x="6" y="9" width="4" height="3" rx=".7" fill="currentColor" fill-opacity=".25"/><path d="M13 10h5M13 14h3"/>',
+  missed: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v4l2.5 1.5M18 4l3 3M21 4l-3 3"/>',
+  bell: '<path d="M6 16h12l-1.2-2.2V10a4.8 4.8 0 0 0-9.6 0v3.8L6 16Z"/><path d="M10 18.5a2 2 0 0 0 4 0"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  trophy: '<path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4.5a1.5 1.5 0 0 0 0 3H7M17 6h2.5a1.5 1.5 0 0 1 0 3H17M12 13v4M8.5 20h7M10 17h4"/>',
+  pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+  play: '<path d="M7 5.5l12 6.5-12 6.5V5.5Z" fill="currentColor" fill-opacity=".18"/>',
+  look: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6" fill="currentColor" fill-opacity=".2"/>',
+  listen: '<path d="M7 10a5 5 0 0 1 10 0c0 3-2 4.5-2.5 6.5-.3 1.2-1.2 2-2.3 2-1.2 0-2-.8-2-1.8"/><path d="M10 10.5a2.2 2.2 0 0 1 4.2.8c0 1.4-1.2 2-1.7 3"/>',
+  ask: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16H6.5A2.5 2.5 0 0 1 4 13.5v-7Z"/><path d="M8.5 9h7M8.5 12h4.5"/>',
+  pulse: '<path d="M3 12h4l2-5 3 10 2.5-6 1.5 1h5"/>',
+  warn: '<path d="M12 3.5 21 19H3L12 3.5Z" fill="currentColor" fill-opacity=".14"/><path d="M12 9.5v4.2"/><circle cx="12" cy="16.3" r=".9" fill="currentColor" stroke="none"/>',
+  noacu: '<circle cx="12" cy="12" r="8.5"/><path d="M16 8l-8 8"/><path d="M6.5 6.5l11 11" stroke-width="2.2"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  arrow: '<path d="M5 12h13M13 7l5 5-5 5"/>',
+  bed: '<path d="M3 16v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5M3 14h18M4 16v3M20 16v3"/><circle cx="7.5" cy="9" r="1.5"/>',
+  desk: '<path d="M4 12h16M6 12v7M18 12v7M8 9h4M15 7v5"/>',
+  chair: '<path d="M7 5v7h10V5M7 12v6M17 12v6M6 15h12"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/>',
+};
+function ico(name, cls = '') {
+  return `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+}
+function starIcons(n, max = 3) {
+  let out = '<span class="star-row" aria-label="' + n + ' 顆星">';
+  for (let i = 0; i < max; i++) {
+    const on = i < n;
+    out += `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2l2.3 4.7 5.2.8-3.8 3.6.9 5.2L10 14l-4.6 2.5.9-5.2-3.8-3.6 5.2-.8L10 2.2Z" fill="${on ? 'var(--amber)' : 'none'}" stroke="${on ? 'var(--amber)' : 'var(--line)'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+  }
+  return out + '</span>';
+}
+
+/* Character portraits + micro-expressions */
+const CHAR_STYLE = {
+  '陳伯伯': { hair: 'bald', gray: true, glasses: true, shirt: '#3a6b5c' },
+  '林阿公': { hair: 'elderM', gray: true, glasses: false, shirt: '#5b756a' },
+  '吳阿嬤': { hair: 'bun', gray: true, glasses: false, shirt: '#7d6a8a' },
+  '李奶奶': { hair: 'bob', gray: true, glasses: true, shirt: '#6a7d8a' },
+  '蔡媽媽': { hair: 'bob', gray: false, glasses: false, shirt: '#8f6b56' },
+  '周阿姨': { hair: 'shoulder', gray: false, glasses: false, shirt: '#4d7c73' },
+  '王阿姨': { hair: 'curly', gray: false, glasses: false, shirt: '#996c5a' },
+  '劉先生': { hair: 'short', gray: false, glasses: true, shirt: '#46617d' },
+  '陳先生': { hair: 'part', gray: false, glasses: false, shirt: '#4a6b5f' },
+  '楊先生': { hair: 'part', gray: false, glasses: true, shirt: '#526073' },
+  '郭先生': { hair: 'spiky', gray: false, glasses: false, shirt: '#3e7366' },
+  '黃先生': { hair: 'short', gray: false, glasses: false, shirt: '#586d80' },
+  '林小姐': { hair: 'ponytail', gray: false, glasses: false, shirt: '#4e8074' },
+  '許小姐': { hair: 'bob', gray: false, glasses: true, shirt: '#5d6d85' },
+  '蘇小姐': { hair: 'long', gray: false, glasses: false, shirt: '#7a697f' },
+  '張同學': { hair: 'fringe', gray: false, glasses: false, shirt: '#3f7668' },
+  '何同學': { hair: 'bob', gray: false, glasses: false, shirt: '#7c6578', pin: true },
+  '黃小弟': { hair: 'kidM', gray: false, glasses: false, shirt: '#4f8572', child: true },
+  '謝小妹': { hair: 'pigtails', gray: false, glasses: false, shirt: '#b27564', child: true },
+};
+function avatarSvg(who, mood = 'calm', cls = '') {
+  const isDoc = who === 'doc', isNurse = who === 'nurse';
+  const name = typeof who === 'string' ? who : (who && who.n) || '';
+  const st = CHAR_STYLE[name] || { hair: 'short', gray: false, glasses: false, shirt: '#4a6b5f' };
+  const hairCol = isDoc ? '#24364d' : isNurse ? '#2a3e38' : st.gray ? '#9aa9a4' : '#2b3a36';
+  const skinCol = mood === 'dizzy' ? '#ebe6dc' : '#f4dfd0';
+  const r = st.child ? 10.5 : 12;
+  const cy = st.child ? 25 : 23.5;
+
+  let backHair = '', frontHair = '';
+  if (isDoc) {
+    frontHair = `<path d="M12 20c0-7 4-11 12-11s12 4 12 11c-2-4-6-5.5-12-5.5S14 16 12 20Z" fill="${hairCol}"/>`;
+  } else if (isNurse) {
+    backHair = `<circle cx="24" cy="11" r="5" fill="${hairCol}"/>`;
+    frontHair = `<path d="M12 21c0-7 4.5-11 12-11s12 4 12 11c-2.5-3.5-6.5-5-12-5s-9.5 1.5-12 5Z" fill="${hairCol}"/>`
+      + `<path d="M17 11.5h14l-1.5-4h-11l-1.5 4Z" fill="var(--surface)" stroke="var(--jade)" stroke-width="1.2"/>`
+      + `<path d="M24 8.2v2.4M22.8 9.4h2.4" stroke="var(--jade)" stroke-width="1.2" stroke-linecap="round"/>`;
+  } else {
+    switch (st.hair) {
+      case 'bald':
+        frontHair = `<path d="M12 22c0-2 1.2-4 2.5-4.5v5.5H12ZM36 22c0-2-1.2-4-2.5-4.5v5.5H36Z" fill="${hairCol}"/>`;
+        break;
+      case 'elderM':
+        frontHair = `<path d="M12 21c.5-6 4.5-10 12-10s11.5 4 12 10c-2-3-5.5-4.5-12-4.5S14 18 12 21Z" fill="${hairCol}"/>`;
+        break;
+      case 'bun':
+        backHair = `<circle cx="24" cy="9.5" r="5.5" fill="${hairCol}"/>`;
+        frontHair = `<path d="M12 22c0-6.5 4.5-10.5 12-10.5s12 4 12 10.5c-2.5-3.5-6-5-12-5s-9.5 1.5-12 5Z" fill="${hairCol}"/>`;
+        break;
+      case 'bob':
+        backHair = `<path d="M10.5 22c0-8 5-12 13.5-12s13.5 4 13.5 12v9c0 2-2 3-4 3h-19c-2 0-4-1-4-3v-9Z" fill="${hairCol}"/>`;
+        frontHair = `<path d="M12 20c2-3.5 6-5 12-5s10 1.5 12 5c-1-5-5.5-8.5-12-8.5S13 15 12 20Z" fill="${hairCol}"/>`
+          + (st.pin ? '<path d="M30 16l4 1.5" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"/>' : '');
+        break;
+      case 'shoulder':
+        backHair = `<path d="M10 22c0-8 5.5-12.5 14-12.5S38 14 38 22v12h-28V22Z" fill="${hairCol}"/>`;
+        frontHair = `<path d="M12 20c3-4 7-5 12-5s9 1 12 5c-1-5-5.5-8.5-12-8.5S13 15 12 20Z" fill="${hairCol}"/>`;
+        break;
+      case 'curly':
+        backHair = `<circle cx="13" cy="20" r="5.5" fill="${hairCol}"/><circle cx="35" cy="20" r="5.5" fill="${hairCol}"/><circle cx="14" cy="28" r="5" fill="${hairCol}"/><circle cx="34" cy="28" r="5" fill="${hairCol}"/><circle cx="24" cy="14" r="9" fill="${hairCol}"/>`;
+        frontHair = `<path d="M13 19c2.5-3 6-4.2 11-4.2s8.5 1.2 11 4.2c-1-4.5-5-7.5-11-7.5S14 14.5 13 19Z" fill="${hairCol}"/>`;
+        break;
+      case 'ponytail':
+        backHair = `<circle cx="35.5" cy="18" r="5.5" fill="${hairCol}"/>`;
+        frontHair = `<path d="M12 21c0-6.5 4.5-10.5 12-10.5s12 4 12 10.5c-2.5-3.5-6-5-12-5s-9.5 1.5-12 5Z" fill="${hairCol}"/>`;
+        break;
+      case 'long':
+        backHair = `<path d="M10.5 21c0-7.5 5-11.5 13.5-11.5S37.5 13.5 37.5 21v16h-27V21Z" fill="${hairCol}"/>`;
+        frontHair = `<path d="M12 20c2.5-3.5 6.5-5 12-5s9.5 1.5 12 5c-1-5-5.5-8.5-12-8.5S13 15 12 20Z" fill="${hairCol}"/>`;
+        break;
+      case 'spiky':
+        frontHair = `<path d="M12 21l1-7 4 2 4-5 3 4 4-4 3 4 3-1 2 7c-2.5-3-6.5-4.5-12-4.5S14.5 18 12 21Z" fill="${hairCol}"/>`;
+        break;
+      case 'fringe':
+        frontHair = `<path d="M12 21c0-7 4.5-11 12-11s12 4 12 11c-2-2.5-5-4-8-3l-2-2-3 2.5-3-2-3 2c-1.5 0-2.5 1-3 2.5Z" fill="${hairCol}"/>`;
+        break;
+      case 'kidM':
+        frontHair = `<path d="M13.5 22c0-6 4-9.5 10.5-9.5s10.5 3.5 10.5 9.5c-2-2.5-5.5-3.5-10.5-3.5S15.5 19.5 13.5 22Z" fill="${hairCol}"/>`;
+        break;
+      case 'pigtails':
+        backHair = `<circle cx="11" cy="23" r="4.5" fill="${hairCol}"/><circle cx="37" cy="23" r="4.5" fill="${hairCol}"/>`;
+        frontHair = `<path d="M13.5 22c0-6 4-9.5 10.5-9.5s10.5 3.5 10.5 9.5c-2-2.5-5.5-3.5-10.5-3.5S15.5 19.5 13.5 22Z" fill="${hairCol}"/>`;
+        break;
+      case 'part':
+        frontHair = `<path d="M12 21c0-7 4.5-11 12-11s12 4 12 11c-2-3-5.5-5-10-5.2L21 19l-2-2.5c-3 .5-5.5 2-7 4.5Z" fill="${hairCol}"/>`;
+        break;
+      default:
+        frontHair = `<path d="M12 21c0-7 4.5-11 12-11s12 4 12 11c-2-3.5-6-5-12-5s-10 1.5-12 5Z" fill="${hairCol}"/>`;
+    }
+  }
+
+  let eyes = '', mouth = '', fx = '';
+  const ey = cy - 0.5, my = cy + 5.2;
+  if (mood === 'happy') {
+    eyes = `<path d="M17.5 ${ey + .5}q2-2.5 4 0M26.5 ${ey + .5}q2-2.5 4 0" fill="none" stroke="#1f312c" stroke-width="1.6" stroke-linecap="round"/>`;
+    mouth = `<path d="M20.5 ${my - .5}q3.5 3.2 7 0" fill="none" stroke="#1f312c" stroke-width="1.6" stroke-linecap="round"/>`;
+    fx = `<circle cx="16.5" cy="${cy + 3}" r="2" fill="#e59a8c" opacity=".45"/><circle cx="31.5" cy="${cy + 3}" r="2" fill="#e59a8c" opacity=".45"/>`;
+  } else if (mood === 'warn') {
+    eyes = `<circle cx="19.5" cy="${ey}" r="1.4" fill="#1f312c"/><circle cx="28.5" cy="${ey}" r="1.4" fill="#1f312c"/><path d="M17 ${ey - 3}l4.5 1M31 ${ey - 3}l-4.5 1" stroke="#1f312c" stroke-width="1.2" stroke-linecap="round"/>`;
+    mouth = `<path d="M21 ${my + 1}h6" stroke="#1f312c" stroke-width="1.5" stroke-linecap="round"/>`;
+    fx = `<path d="M35.5 14c1.8 2.2 2 3.8 0 4.6-2-.8-1.8-2.4 0-4.6Z" fill="var(--amber)"/>`;
+  } else if (mood === 'urgent') {
+    eyes = `<circle cx="19.5" cy="${ey}" r="1.6" fill="#1f312c"/><circle cx="28.5" cy="${ey}" r="1.6" fill="#1f312c"/><path d="M16.8 ${ey - 3.2}l4.8 1.6M31.2 ${ey - 3.2}l-4.8 1.6" stroke="var(--cinnabar)" stroke-width="1.4" stroke-linecap="round"/>`;
+    mouth = `<path d="M20.5 ${my + 1.5}q3.5-2.6 7 0" fill="none" stroke="#1f312c" stroke-width="1.5" stroke-linecap="round"/>`;
+    fx = `<path d="M35.5 13c2 2.4 2.2 4 0 5-2.2-1-2-2.6 0-5Z" fill="var(--cinnabar)"/>`;
+  } else if (mood === 'dizzy') {
+    eyes = `<path d="M18 ${ey - 1.2}l3 2.4M21 ${ey - 1.2}l-3 2.4M27 ${ey - 1.2}l3 2.4M30 ${ey - 1.2}l-3 2.4" stroke="#5a6561" stroke-width="1.4" stroke-linecap="round"/>`;
+    mouth = `<path d="M21 ${my + 1}q1.5-1.5 3 0t3 0" fill="none" stroke="#5a6561" stroke-width="1.4" stroke-linecap="round"/>`;
+    fx = `<path d="M35 14c1.8 2 2 3.6 0 4.4-2-.8-1.8-2.4 0-4.4Z" fill="var(--doctor)"/>`;
+  } else if (mood === 'nervous') {
+    eyes = `<circle cx="19.5" cy="${ey}" r="1.5" fill="#1f312c"/><circle cx="28.5" cy="${ey}" r="1.5" fill="#1f312c"/><path d="M17.5 ${ey - 2.6}q2-1.4 4 0M26.5 ${ey - 2.6}q2-1.4 4 0" fill="none" stroke="#1f312c" stroke-width="1.2" stroke-linecap="round"/>`;
+    mouth = `<path d="M21 ${my + .8}q1.5-1.2 3 0t3 0" fill="none" stroke="#1f312c" stroke-width="1.4" stroke-linecap="round"/>`;
+  } else {
+    eyes = `<circle cx="19.5" cy="${ey}" r="1.4" fill="#1f312c"/><circle cx="28.5" cy="${ey}" r="1.4" fill="#1f312c"/>`;
+    mouth = `<path d="M21 ${my}q3 2.2 6 0" fill="none" stroke="#1f312c" stroke-width="1.5" stroke-linecap="round"/>`;
+  }
+
+  const glasses = (isDoc || st.glasses)
+    ? `<rect x="16" y="${ey - 2.4}" width="6.8" height="4.8" rx="1.6" fill="none" stroke="#334843" stroke-width="1.15"/><rect x="25.2" y="${ey - 2.4}" width="6.8" height="4.8" rx="1.6" fill="none" stroke="#334843" stroke-width="1.15"/><path d="M22.8 ${ey}h2.4" stroke="#334843" stroke-width="1.15"/>` : '';
+
+  let torso = '';
+  if (isDoc) {
+    torso = `<path d="M10 46c1.5-7.5 6.5-10.5 14-10.5s12.5 3 14 10.5Z" fill="#ffffff" stroke="var(--doctor)" stroke-width="1.4"/>`
+      + `<path d="M20 35.8l4 6.2 4-6.2" fill="none" stroke="var(--doctor)" stroke-width="1.5"/>`
+      + `<path d="M17 37c0 4 2.5 6 5 6" fill="none" stroke="var(--doctor)" stroke-width="1.4" stroke-linecap="round"/>`;
+  } else if (isNurse) {
+    torso = `<path d="M10 46c1.5-7.5 6.5-10.5 14-10.5s12.5 3 14 10.5Z" fill="var(--jade)"/>`
+      + `<path d="M20 35.8l4 5 4-5" fill="none" stroke="#ffffff" stroke-width="1.5"/>`;
+  } else {
+    torso = `<path d="M11 46c1.5-7 6-10 13-10s11.5 3 13 10Z" fill="${st.shirt}"/>`
+      + `<path d="M20.5 36.2q3.5 2.5 7 0" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.3"/>`;
+  }
+
+  const badge = mood === 'urgent' ? '<span class="mood-tag urgent" aria-hidden="true">!</span>'
+    : mood === 'warn' ? '<span class="mood-tag warn" aria-hidden="true">…</span>'
+    : mood === 'dizzy' ? '<span class="mood-tag dizzy" aria-hidden="true">暈</span>' : '';
+  const extraCls = isDoc ? 'doc' : isNurse ? 'nurse-ava' : (mood === 'warn' ? 'warn' : mood === 'urgent' || mood === 'dizzy' ? 'urgent' : '');
+  return `<span class="ava ${extraCls} ${cls}" aria-hidden="true"><svg class="portrait" viewBox="0 0 48 48">${backHair}${torso}<circle cx="24" cy="${cy}" r="${r}" fill="${skinCol}"/>${frontHair}${eyes}${glasses}${mouth}${fx}</svg>${badge}</span>`;
+}
+
+/* Bed scene SVG for Acupuncture Zone cards */
+function bedSceneSvg(mode) {
+  if (mode === 'free') {
+    return `<svg class="bed-scene" viewBox="0 0 96 48" fill="none" aria-hidden="true">
+      <path d="M8 10h80" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <rect x="14" y="24" width="68" height="10" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <rect x="18" y="19" width="16" height="6" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.4"/>
+      <path d="M20 34v7M76 34v7" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (mode === 'patch') {
+    return `<svg class="bed-scene" viewBox="0 0 96 48" fill="none" aria-hidden="true">
+      <rect x="14" y="26" width="68" height="9" rx="4" fill="var(--surface)" stroke="var(--cinnabar)" stroke-width="1.6"/>
+      <circle cx="24" cy="21" r="5" fill="var(--jade-soft)" stroke="var(--ink)" stroke-width="1.2"/>
+      <path d="M31 24h40c3 0 5-2 5-4H36c-3 0-5 1.8-5 4Z" fill="var(--jade-soft)"/>
+      <rect x="43" y="16" width="9" height="9" rx="2" fill="var(--amber-soft)" stroke="var(--cinnabar)" stroke-width="1.3" stroke-dasharray="2 1.5"/>
+      <rect x="57" y="16" width="9" height="9" rx="2" fill="var(--amber-soft)" stroke="var(--cinnabar)" stroke-width="1.3" stroke-dasharray="2 1.5"/>
+      <path d="M20 35v6M76 35v6" stroke="var(--cinnabar)" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+  const urgent = mode === 'ready';
+  const stroke = urgent ? 'var(--cinnabar)' : 'var(--doctor)';
+  return `<svg class="bed-scene" viewBox="0 0 96 48" fill="none" aria-hidden="true">
+    <rect x="14" y="26" width="68" height="9" rx="4" fill="var(--surface)" stroke="${stroke}" stroke-width="1.6"/>
+    <circle cx="24" cy="21" r="5" fill="var(--jade-soft)" stroke="var(--ink)" stroke-width="1.2"/>
+    <path d="M31 24h42c2 0 4-1.8 4-3.8H35c-2.5 0-4 1.6-4 3.8Z" fill="var(--jade-soft)"/>
+    <path d="M44 20l4-10M54 20l4-10M64 20l4-10" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="48" cy="9.5" r="1.6" fill="${stroke}"/><circle cx="58" cy="9.5" r="1.6" fill="${stroke}"/><circle cx="68" cy="9.5" r="1.6" fill="${stroke}"/>
+    <path d="M20 35v6M76 35v6" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/* Unified Front / Back Human Anatomical SVG (Doctor needling + Nurse pull + Nurse patch) */
+const BODY_SPOTS = {
+  front: {
+    '頭部': [[88, 26], [112, 26], [100, 12]],
+    '頸部': [[88, 70], [112, 70], [100, 58]],
+    '肩膀': [[66, 94], [134, 94], [58, 114], [142, 114]],
+    '手臂': [[50, 146], [150, 146], [44, 174]],
+    '手腕': [[36, 204], [164, 204], [40, 188]],
+    '手': [[30, 228], [170, 228], [42, 186]],
+    '腹部': [[84, 174], [116, 174], [100, 198]],
+    '膝蓋': [[80, 308], [120, 308], [72, 290]],
+    '小腿': [[80, 350], [120, 350], [82, 382]],
+  },
+  back: {
+    '頸部': [[88, 70], [112, 70], [100, 58]],
+    '肩膀': [[66, 94], [134, 94], [58, 114], [142, 114]],
+    '背部': [[84, 114], [116, 114], [84, 148], [116, 148]],
+    '腰部': [[82, 174], [118, 174], [82, 202], [118, 202]],
+    '小腿': [[80, 350], [120, 350], [82, 382]],
+  },
+};
+const BODY_LABELS = {
+  '頭部': [180, 24], '頸部': [180, 62], '肩膀': [180, 92], '手臂': [174, 150],
+  '手腕': [-30, 208], '手': [-30, 244], '背部': [176, 128], '腹部': [178, 182],
+  '腰部': [176, 192], '膝蓋': [148, 312], '小腿': [148, 358],
+};
+function humanSilhouette(side) {
+  const details = side === 'back'
+    ? `<path class="guide" d="M100 76v136M78 106c6 8 6 20 0 28M122 106c-6 8-6 20 0 28"/>`
+    : `<path class="guide" d="M78 88q22 8 44 0"/><circle class="guide" cx="100" cy="184" r="3"/>`;
+  return `<g class="body">
+    <circle cx="100" cy="36" r="24"/>
+    <rect x="91" y="57" width="18" height="22" rx="6"/>
+    <path d="M64 84Q100 74 136 84L142 152Q139 196 132 224L68 224Q61 196 58 152Z"/>
+    <path class="arm" d="M62 90L32 226"/>
+    <path class="arm" d="M138 90L168 226"/>
+    <path class="leg" d="M82 220L80 404"/>
+    <path class="leg" d="M118 220L120 404"/>
+    ${details}
+  </g>`;
+}
+function pinArt(x, y, col = 'var(--doctor)') {
+  return `<g class="needle-pin-g">
+    <line x1="${x}" y1="${y}" x2="${x + 12}" y2="${y - 16}" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="${x + 8.5}" y1="${y - 11.3}" x2="${x + 13.5}" y2="${y - 18}" stroke="${col}" stroke-width="4.2" stroke-linecap="round"/>
+  </g>`;
+}
+function patchArt(x, y) {
+  return `<g class="needle-pin-g">
+    <rect x="${x - 13}" y="${y - 13}" width="26" height="26" rx="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="2"/>
+    <circle cx="${x}" cy="${y}" r="7.5" fill="var(--amber)" opacity=".88"/>
+    <text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff" font-family="var(--body)">貼</text>
+  </g>`;
+}
+function bodyViewBox(areas, side, compact) {
+  if (!compact) return '-34 0 268 424';
+  const map = BODY_SPOTS[side];
+  const ys = [];
+  for (const [a, n] of areas) {
+    const pts = map[a] || BODY_SPOTS.front[a] || [];
+    for (let j = 0; j < n && j < pts.length; j++) ys.push(pts[j][1]);
+  }
+  if (!ys.length) return '-34 0 268 424';
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  if (maxY <= 235) return '-34 0 268 258';
+  if (minY >= 260) return '-10 226 220 198';
+  return '-34 0 268 424';
+}
+function nurseBodySvg(mode, areas, outIds) {
+  const names = areas.map(([a]) => a);
+  const hasBack = names.includes('背部') || names.includes('腰部');
+  const hasFront = names.includes('腹部');
+  const renderOne = (side, subset, badge, compact) => {
+    const map = BODY_SPOTS[side];
+    const vb = mode === 'patch' ? '14 48 172 192' : bodyViewBox(subset, side, compact);
+    const items = subset.map(([a, n, ai]) => {
+      const pts = map[a] || BODY_SPOTS.front[a];
+      const lbl = BODY_LABELS[a];
+      const lblHtml = mode === 'patch' ? '' : `<text class="arealabel" x="${lbl[0]}" y="${lbl[1]}">${a}</text>`;
+      return lblHtml + Array.from({ length: n }, (_, j) => {
+        const [x, y] = pts[j], id = String(ai * 10 + j), done = outIds.includes(id);
+        if (mode === 'patch') {
+          return done
+            ? `<g class="spot patch-on"><circle class="hit" cx="${x}" cy="${y}" r="20"/>${patchArt(x, y)}</g>`
+            : `<g class="spot patch-mark" data-act="patchOn" data-v="${id}" role="button" tabindex="0" aria-label="在${a}貼一片藥餅"><circle class="hit" cx="${x}" cy="${y}" r="22"/><circle class="pulse-ring" cx="${x}" cy="${y}" r="14"/><circle class="dot" cx="${x}" cy="${y}" r="9"/></g>`;
+        }
+        return done
+          ? `<g class="spot pulled"><circle class="dot" cx="${x}" cy="${y}" r="8"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--jade)">✓</text></g>`
+          : `<g class="spot" data-act="needleOut" data-v="${id}" role="button" tabindex="0" aria-label="拔掉${a}的一針"><circle class="hit" cx="${x}" cy="${y}" r="22"/><circle class="pulse-ring" cx="${x}" cy="${y}" r="12"/><circle class="dot" cx="${x}" cy="${y}" r="6.5" style="stroke:var(--doctor)"/><circle cx="${x}" cy="${y}" r="2.8" fill="var(--doctor)"/>${pinArt(x, y, 'var(--doctor)')}</g>`;
+      }).join('');
+    }).join('');
+    return `<div class="figure ${compact ? 'compact' : ''}"><span class="view-badge">${badge}</span><svg viewBox="${vb}" role="group" aria-label="${badge}">${humanSilhouette(side)}${items}</svg></div>`;
+  };
+  const indexed = areas.map(([a, n], ai) => [a, n, ai]);
+  if (hasBack && hasFront) {
+    return `<div class="body-dual">
+      ${renderOne('back', indexed.filter(([a]) => a === '背部' || a === '腰部'), '背面（背部）', true)}
+      ${renderOne('front', indexed.filter(([a]) => a !== '背部' && a !== '腰部'), '正面（腹部）', true)}
+    </div>`;
+  }
+  const side = hasBack ? 'back' : 'front';
+  const badge = side === 'back' ? (mode === 'patch' ? '背面（背部穴位）' : '背面（腰背）') : '正面（穴位圖）';
+  return renderOne(side, indexed, badge, true);
+}
+function needleTrayHtml(total, done, short) {
+  const slots = Array.from({ length: total }, (_, i) => i < done
+    ? `<span class="tray-slot filled" aria-hidden="true">${ico('acu')}</span>`
+    : `<span class="tray-slot" aria-hidden="true">${i + 1}</span>`).join('');
+  return `<div class="tray ${short ? 'bad' : ''}">
+    <div class="tray-hd"><span>針數回收盤</span><b>已拔出 ${done} / 紀錄 ${total} 針</b></div>
+    <div class="tray-slots">${slots}</div>
+    ${short ? '<p class="verdict bad">盤裡還缺 ' + (total - done) + ' 針，請檢查身上未拔的針。</p>' : ''}
+  </div>`;
+}
+
+/* Home hero & role editorial illustrations */
+function heroArt() {
+  return `<svg class="hero-art" viewBox="0 0 110 96" fill="none" aria-hidden="true">
+    <rect x="12" y="28" width="86" height="58" rx="12" fill="var(--surface)" stroke="var(--jade)" stroke-width="2"/>
+    <path d="M6 34L55 10l49 24" stroke="var(--jade)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="55" cy="28" r="10" fill="var(--jade-soft)" stroke="var(--jade)" stroke-width="1.8"/>
+    <path d="M55 23v5l3.5 2" stroke="var(--jade)" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="24" y="48" width="18" height="22" rx="4" fill="var(--jade-soft)"/>
+    <rect x="68" y="48" width="18" height="22" rx="4" fill="var(--jade-soft)"/>
+    <rect x="47" y="54" width="16" height="32" rx="3" fill="var(--jade)" opacity=".18" stroke="var(--jade)" stroke-width="1.6"/>
+    <path d="M55 61v7M51.5 64.5h7" stroke="var(--jade)" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`;
+}
+function roleArt(role) {
+  if (role === 'nurse') {
+    return `<svg viewBox="0 0 76 88" fill="none" aria-hidden="true">
+      <rect x="4" y="4" width="68" height="80" rx="12" fill="var(--jade-soft)" opacity=".5"/>
+      <circle cx="38" cy="24" r="7" fill="#2a3e38"/>
+      <path d="M22 44c0-10 6.5-16 16-16s16 6 16 16" fill="#2a3e38"/>
+      <circle cx="38" cy="40" r="14" fill="#f4dfd0"/>
+      <path d="M24 38c3-5 8-7 14-7s11 2 14 7c-1-6.5-6.5-11-14-11s-13 4.5-14 11Z" fill="#2a3e38"/>
+      <path d="M29 26h18l-2-6H31l-2 6Z" fill="var(--surface)" stroke="var(--jade)" stroke-width="1.5"/>
+      <path d="M38 21.3v3.4M36.3 23h3.4" stroke="var(--jade)" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="33" cy="40" r="1.7" fill="#1f312c"/><circle cx="43" cy="40" r="1.7" fill="#1f312c"/>
+      <path d="M34.5 45.5q3.5 2.8 7 0" stroke="#1f312c" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M18 84c2-15 8-22 20-22s18 7 20 22Z" fill="var(--jade)"/>
+      <path d="M32 62l6 8 6-8" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+      <rect x="46" y="62" width="14" height="18" rx="3" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4"/>
+      <path d="M49 68h8M49 72h6" stroke="var(--jade)" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 76 88" fill="none" aria-hidden="true">
+    <rect x="4" y="4" width="68" height="80" rx="12" fill="color-mix(in srgb, var(--doctor) 13%, var(--surface))"/>
+    <circle cx="38" cy="40" r="14" fill="#f4dfd0"/>
+    <path d="M24 37c0-9 5.5-14 14-14s14 5 14 14c-2.5-4.5-7-6.5-14-6.5S26.5 32.5 24 37Z" fill="#24364d"/>
+    <circle cx="33" cy="40" r="1.7" fill="#1f312c"/><circle cx="43" cy="40" r="1.7" fill="#1f312c"/>
+    <rect x="28.5" y="37" width="8.5" height="6" rx="2" stroke="#24364d" stroke-width="1.4"/>
+    <rect x="39" y="37" width="8.5" height="6" rx="2" stroke="#24364d" stroke-width="1.4"/>
+    <path d="M37 40h2" stroke="#24364d" stroke-width="1.4"/>
+    <path d="M34.5 46q3.5 2.4 7 0" stroke="#1f312c" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M17 84c2-15 8.5-22 21-22s19 7 21 22Z" fill="var(--surface)" stroke="var(--doctor)" stroke-width="1.8"/>
+    <path d="M32 62l6 10 6-10" stroke="var(--doctor)" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M27 64c0 8 4 11 8 11" stroke="var(--doctor)" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="36" cy="75" r="2.5" fill="var(--doctor)"/>
+    <path d="M51 74l9-13" stroke="var(--doctor)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M57 65l4-6" stroke="var(--doctor)" stroke-width="3.6" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/* Contextual health-education mini-illustrations (auto-matched to quiz text) */
+function eduSvg(text) {
+  const s = String(text || '');
+  let inner = '';
+  if (s.includes('冒出一點血') || s.includes('血腫')) {
+    inner = `<circle cx="32" cy="36" r="13" fill="var(--cinnabar-soft)" stroke="var(--cinnabar)" stroke-width="1.6"/>
+      <rect x="24" y="29" width="16" height="14" rx="4" fill="var(--surface)" stroke="var(--jade)" stroke-width="1.8"/>
+      <path d="M32 14v13M28 23l4 4 4-4" stroke="var(--jade)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="64" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="var(--jade)" font-family="var(--body)">輕壓</text>
+      <text x="64" y="45" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--body)">30–60秒</text>`;
+  } else if (s.includes('冰敷還是熱敷')) {
+    inner = `<rect x="8" y="14" width="28" height="36" rx="7" fill="color-mix(in srgb, var(--doctor) 14%, var(--surface))" stroke="var(--doctor)" stroke-width="1.6"/>
+      <text x="22" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="var(--doctor)">紅腫</text>
+      <text x="22" y="43" text-anchor="middle" font-size="10" fill="var(--ink)">先冰敷</text>
+      <path d="M39 32h10M46 28l4 4-4 4" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="52" y="14" width="28" height="36" rx="7" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
+      <text x="66" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber)">瘀青</text>
+      <text x="66" y="43" text-anchor="middle" font-size="10" fill="var(--ink)">改熱敷</text>`;
+  } else if (s.includes('痠痠、脹脹')) {
+    inner = `<circle cx="44" cy="32" r="20" fill="var(--jade-soft)" opacity=".5"/>
+      <circle cx="44" cy="32" r="13" fill="none" stroke="var(--jade)" stroke-width="1.4" stroke-dasharray="3 2"/>
+      <circle cx="44" cy="32" r="5" fill="var(--jade)"/>
+      <text x="44" y="59" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--jade)">痠脹麻・自然現象</text>`;
+  } else if (s.includes('回家之後可以熱敷')) {
+    inner = `<rect x="12" y="16" width="32" height="24" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
+      <path d="M21 12q2-4 0-7M28 12q2-4 0-7M35 12q2-4 0-7" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/>
+      <text x="28" y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--amber)">熱敷</text>
+      <text x="65" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">10–15分</text>
+      <text x="65" y="41" text-anchor="middle" font-size="9.5" fill="var(--muted)">休30分</text>`;
+  } else if (s.includes('藥布要貼多久')) {
+    inner = `<rect x="10" y="16" width="28" height="28" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
+      <circle cx="24" cy="30" r="6" fill="var(--amber)" opacity=".45"/>
+      <text x="62" y="28" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--jade)">2–4 小時</text>
+      <text x="62" y="42" text-anchor="middle" font-size="9.5" fill="var(--cinnabar)">勿貼著睡</text>`;
+  } else if (s.includes('紅、腫、熱、痛')) {
+    inner = `<circle cx="28" cy="32" r="15" fill="var(--cinnabar-soft)" stroke="var(--cinnabar)" stroke-width="1.8"/>
+      <path d="M28 24v9" stroke="var(--cinnabar)" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="28" cy="38" r="1.6" fill="var(--cinnabar)"/>
+      <text x="64" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="var(--cinnabar)">發炎反應</text>
+      <text x="64" y="43" text-anchor="middle" font-size="10" fill="var(--ink)">即時回診</text>`;
+  } else if (s.includes('頭暈、想吐')) {
+    inner = `<path d="M12 42h40M16 42v6M48 42v6" stroke="var(--jade)" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="22" cy="35" r="5" fill="var(--jade-soft)" stroke="var(--jade)" stroke-width="1.4"/>
+      <rect x="29" y="34" width="20" height="6" rx="3" fill="var(--jade-soft)"/>
+      <circle cx="67" cy="24" r="11" fill="var(--cinnabar-soft)" stroke="var(--cinnabar)" stroke-width="1.6"/>
+      <path d="M62 28h10l-1-2v-3a4 4 0 0 0-8 0v3l-1 2Z" stroke="var(--cinnabar)" stroke-width="1.5"/>
+      <text x="67" y="48" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--cinnabar)">馬上呼叫</text>`;
+  } else if (s.includes('換個舒服的姿勢')) {
+    inner = `<rect x="10" y="38" width="68" height="7" rx="3" fill="var(--jade-soft)" stroke="var(--jade)" stroke-width="1.5"/>
+      <circle cx="22" cy="31" r="5" fill="var(--surface)" stroke="var(--jade)" stroke-width="1.5"/>
+      <path d="M29 35h38" stroke="var(--jade)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M40 31l3-9M50 31l3-9M60 31l3-9" stroke="var(--doctor)" stroke-width="1.6" stroke-linecap="round"/>
+      <text x="44" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="var(--jade)">平躺勿動 10–15分</text>`;
+  } else if (s.includes('要先準備什麼')) {
+    inner = `<path d="M16 20h18l4 18H12l4-18Z" fill="var(--jade-soft)" stroke="var(--jade)" stroke-width="1.6"/>
+      <text x="25" y="51" text-anchor="middle" font-size="9.5" fill="var(--ink)">寬鬆衣物</text>
+      <path d="M50 32h26a13 13 0 0 1-26 0Z" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
+      <path d="M54 32c3-7 15-7 18 0" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.4"/>
+      <text x="63" y="51" text-anchor="middle" font-size="9.5" fill="var(--ink)">勿空腹</text>`;
+  } else if (s.includes('西藥')) {
+    inner = `<rect x="8" y="18" width="22" height="26" rx="4" fill="var(--jade-soft)" stroke="var(--jade)" stroke-width="1.6"/>
+      <text x="19" y="35" text-anchor="middle" font-size="11" font-weight="700" fill="var(--jade)">中</text>
+      <path d="M33 31h22M36 28l-3 3 3 3M52 28l3 3-3 3" stroke="var(--amber)" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="58" y="18" width="22" height="26" rx="4" fill="color-mix(in srgb, var(--doctor) 14%, var(--surface))" stroke="var(--doctor)" stroke-width="1.6"/>
+      <text x="69" y="35" text-anchor="middle" font-size="11" font-weight="700" fill="var(--doctor)">西</text>
+      <text x="44" y="56" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--amber)">間隔 1–2 小時</text>`;
+  } else if (s.includes('藥粉') || s.includes('科學中藥')) {
+    inner = `<rect x="12" y="18" width="22" height="28" rx="4" fill="var(--jade-soft)" stroke="var(--jade)" stroke-width="1.6"/>
+      <path d="M12 25h22" stroke="var(--jade)" stroke-width="1.4"/>
+      <text x="23" y="39" text-anchor="middle" font-size="10" font-weight="700" fill="var(--jade)">藥粉</text>
+      <text x="44" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="var(--muted)">+</text>
+      <path d="M54 22h20l-2 24H56l-2-24Z" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
+      <path d="M60 17q2-3 0-6M67 17q2-3 0-6" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/>
+      <text x="64" y="38" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--amber)">溫水</text>`;
+  } else if (s.includes('第一次貼') || s.includes('要貼多久')) {
+    inner = `<circle cx="28" cy="32" r="18" fill="var(--surface)" stroke="var(--jade)" stroke-width="1.8"/>
+      <path d="M28 32V14a18 18 0 0 1 18 18Z" fill="var(--amber)" opacity=".45"/>
+      <path d="M28 19v13h10" stroke="var(--jade)" stroke-width="1.8" stroke-linecap="round"/>
+      <text x="66" y="27" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">成人 1hr</text>
+      <text x="66" y="42" text-anchor="middle" font-size="10" font-weight="700" fill="var(--amber)">幼童 30分</text>`;
+  } else if (s.includes('熱熱、癢癢') || s.includes('又癢又熱')) {
+    inner = `<rect x="10" y="16" width="26" height="26" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
+      <circle cx="23" cy="29" r="6" fill="var(--amber)" opacity=".7"/>
+      <text x="23" y="54" text-anchor="middle" font-size="9" fill="var(--ink)">微熱輕拍</text>
+      <path d="M54 22l18 18M72 22L54 40" stroke="var(--cinnabar)" stroke-width="2" stroke-linecap="round"/>
+      <text x="63" y="54" text-anchor="middle" font-size="9" fill="var(--cinnabar)">不適即撕</text>`;
+  } else if (s.includes('曬太陽') || s.includes('運動')) {
+    inner = `<circle cx="26" cy="30" r="10" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
+      <path d="M16 20l20 20" stroke="var(--cinnabar)" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M62 18c6 8 7 15 0 19-7-4-6-11 0-19Z" fill="color-mix(in srgb, var(--doctor) 22%, var(--surface))" stroke="var(--doctor)" stroke-width="1.6"/>
+      <path d="M52 20l20 20" stroke="var(--cinnabar)" stroke-width="2.2" stroke-linecap="round"/>
+      <text x="44" y="55" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--cinnabar)">忌日曬・忌流汗</text>`;
+  } else if (s.includes('洗澡')) {
+    inner = `<circle cx="28" cy="30" r="14" fill="var(--cinnabar-soft)" stroke="var(--cinnabar)" stroke-width="1.6"/>
+      <path d="M22 33q3-4 0-8M28 33q3-4 0-8M34 33q3-4 0-8" stroke="var(--cinnabar)" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M17 19l22 22" stroke="var(--cinnabar)" stroke-width="2.2" stroke-linecap="round"/>
+      <text x="65" y="29" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">水勿太熱</text>
+      <text x="65" y="42" text-anchor="middle" font-size="9.5" fill="var(--cinnabar)">勿泡溫泉</text>`;
+  } else if (s.includes('吃東西')) {
+    inner = `<circle cx="28" cy="30" r="14" fill="var(--cinnabar-soft)" stroke="var(--cinnabar)" stroke-width="1.6"/>
+      <text x="28" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="var(--cinnabar)">冰辣炸</text>
+      <path d="M17 19l22 22" stroke="var(--cinnabar)" stroke-width="2.2" stroke-linecap="round"/>
+      <text x="65" y="29" text-anchor="middle" font-size="10" font-weight="700" fill="var(--jade)">清淡飲食</text>
+      <text x="65" y="42" text-anchor="middle" font-size="9.5" fill="var(--muted)">忌刺激</text>`;
+  } else if (s.includes('生活作息')) {
+    inner = `<path d="M30 22a11 11 0 1 0 10 14 9 9 0 0 1-10-14Z" fill="var(--jade-soft)" stroke="var(--jade)" stroke-width="1.6"/>
+      <path d="M54 20h18l-2 22H56l-2-22Z" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
+      <text x="44" y="55" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--jade)">規律作息・多溫水</text>`;
+  } else if (s.includes('下次什麼時候')) {
+    inner = `<rect x="14" y="14" width="60" height="38" rx="7" fill="var(--surface)" stroke="var(--jade)" stroke-width="1.6"/>
+      <path d="M14 25h60" stroke="var(--jade)" stroke-width="1.4"/>
+      <text x="44" y="43" text-anchor="middle" font-size="13" font-weight="700" fill="var(--jade)">間隔 7–10 天</text>`;
+  } else if (s.includes('健保有給付')) {
+    inner = `<rect x="10" y="18" width="32" height="22" rx="4" fill="color-mix(in srgb, var(--doctor) 14%, var(--surface))" stroke="var(--doctor)" stroke-width="1.6"/>
+      <path d="M12 20l28 18" stroke="var(--cinnabar)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="66" cy="29" r="12" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8"/>
+      <text x="66" y="33" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber)">自費</text>`;
+  } else if (s.includes('貼一次')) {
+    inner = `<rect x="10" y="18" width="20" height="22" rx="5" fill="var(--jade-soft)" stroke="var(--jade)" stroke-width="1.5"/>
+      <rect x="34" y="18" width="20" height="22" rx="5" fill="var(--jade-soft)" stroke="var(--jade)" stroke-width="1.5"/>
+      <rect x="58" y="18" width="20" height="22" rx="5" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
+      <text x="20" y="33" text-anchor="middle" font-size="10" font-weight="700" fill="var(--jade)">第1年</text>
+      <text x="44" y="33" text-anchor="middle" font-size="10" font-weight="700" fill="var(--jade)">第2年</text>
+      <text x="68" y="33" text-anchor="middle" font-size="10" font-weight="700" fill="var(--amber)">第3年</text>
+      <text x="44" y="54" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">夏三伏＋冬三九</text>`;
+  } else {
+    inner = `<rect x="14" y="14" width="28" height="28" rx="7" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="3 2"/>
+      <circle cx="28" cy="28" r="8" fill="var(--amber)" opacity=".75"/>
+      <path d="M47 28h10M54 24l4 4-4 4" stroke="var(--jade)" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="71" cy="28" r="11" fill="var(--jade-soft)" stroke="var(--jade)" stroke-width="1.6"/>
+      <text x="71" y="32" text-anchor="middle" font-size="10" font-weight="700" fill="var(--jade)">天灸</text>
+      <text x="44" y="55" text-anchor="middle" font-size="9.5" fill="var(--muted)">節氣穴位溫養</text>`;
+  }
+  return `<svg class="edu-art" viewBox="0 0 88 64" fill="none" aria-hidden="true">${inner}</svg>`;
+}
+
+/* End-of-shift Cinnabar Seal Stamp SVG (朱文印章) */
+function sealSvg(title, ratio) {
+  const chars = Array.from(title);
+  const topTier = ratio >= 0.7;
+  const col = topTier ? 'var(--cinnabar)' : 'var(--jade)';
+  let textHtml = '';
+  if (chars.length <= 4) {
+    // 2x2 classical seal layout (top-right, bottom-right, top-left, bottom-left)
+    const pos = [[62, 39], [62, 70], [34, 39], [34, 70]];
+    textHtml = chars.map((ch, i) => `<text x="${pos[i][0]}" y="${pos[i][1]}" text-anchor="middle" font-size="24" font-weight="700" fill="${col}" font-family="var(--display)">${esc(ch)}</text>`).join('');
+  } else {
+    const mid = Math.ceil(chars.length / 2);
+    textHtml = `<text x="48" y="42" text-anchor="middle" font-size="16" font-weight="700" fill="${col}" font-family="var(--display)">${esc(chars.slice(0, mid).join(''))}</text>
+      <text x="48" y="66" text-anchor="middle" font-size="16" font-weight="700" fill="${col}" font-family="var(--display)">${esc(chars.slice(mid).join(''))}</text>`;
+  }
+  return `<div class="seal-wrap" aria-label="稱號印章：${esc(title)}"><svg viewBox="0 0 96 96" fill="none">
+    <rect x="6" y="6" width="84" height="84" rx="${topTier ? 12 : 42}" fill="color-mix(in srgb, ${col} 7%, var(--surface))" stroke="${col}" stroke-width="3.2"/>
+    <rect x="12" y="12" width="72" height="72" rx="${topTier ? 8 : 36}" stroke="${col}" stroke-width="1.2" stroke-dasharray="${topTier ? 'none' : '4 3'}"/>
+    ${textHtml}
+  </svg></div>`;
+}
+
 let START = 0;
 const NEEDLE_MIN = 3, RETAIN_MIN = 10, GRACE = 3;
 const BED_NAMES = ['一床', '二床', '三床'];
@@ -388,7 +1130,7 @@ function sendScore(key, e, r) {
 try { board = JSON.parse(localStorage.getItem('clinic-board')) || {}; } catch (e) {}
 // 星級：達成率換成 1–5 顆
 const level = (r) => r >= 0.9 ? 5 : r >= 0.75 ? 4 : r >= 0.6 ? 3 : r >= 0.45 ? 2 : 1;
-const levelHtml = (r) => '<span class="lvl" aria-label="' + level(r) + ' 星">' + '★'.repeat(level(r)) + '☆'.repeat(5 - level(r)) + '</span>';
+const levelHtml = (r) => starIcons(level(r), 5);
 const byScore = (a, b) => b.stars / b.max - a.stars / a.max || b.stars - a.stars || a.at - b.at;
 function recordScore(key, stars, max, title) {
   const e = { name: playerName, shift: SHIFT.name, stars, max, title, at: Date.now() };
@@ -424,7 +1166,7 @@ function rankBlock(key, r) {
 function viewBoard() {
   const key = boardView, o = online[key] || {}, useOnline = SCORE_API && o.state !== 'off';
   return `<div class="sheet">
-    <p class="kicker">候診小遊戲</p><h1>排行榜</h1>
+    <p class="kicker">候診小遊戲</p><h1>${ico('trophy', 'lg')} 排行榜</h1>
     <div class="tabs" role="group" aria-label="選擇排行榜">${Object.entries(BOARDS).map(([k, t]) => `<button class="tab" data-act="board" data-v="${k}" aria-pressed="${k === key}">${t}</button>`).join('')}</div>
     ${useOnline ? (o.top ? boardTable(key, null, BOARD_KEEP, o.top) : '<p class="fine">讀取中……</p>') : (SCORE_API ? '<p class="fine">現在連不上線上排行榜，先顯示這台裝置上的紀錄。</p>' : '') + boardTable(key, null, BOARD_KEEP)}
     <p class="fine">依達成率排名，同分看星數，再同分看誰先達成。${useOnline ? '這是全診所的線上排行榜，每支手機看到的都一樣。' : '排行榜存在這台裝置上，換手機或清除瀏覽器資料就會重新開始。'}</p>
@@ -685,10 +1427,15 @@ const actions = {
       // 答對才拿到衛教這顆星
       p.stars.quiz = m.qs.every((q, k) => m.ans[k] === q.a); S.beds[p.bed] = null; p.st = 'quiz';
     }
+    requestAnimationFrame(() => { const el = $('.dialog .btn, .dialog .verdict'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
   },
   tipok() { S.modal = null; dirty = true; },
   tutorial() { D = null; newGame(2.5, true); window.scrollTo(0, 0); },
-  answer(k) { const m = S.modal; if (m.ans !== null) return; m.ans = Number(k); S.ps[m.i].stars.quiz = m.ans === S.ps[m.i].quiz.a; dirty = true; },
+  answer(k) {
+    const m = S.modal; if (m.ans !== null) return;
+    m.ans = Number(k); S.ps[m.i].stars.quiz = m.ans === S.ps[m.i].quiz.a; dirty = true;
+    requestAnimationFrame(() => { const el = $('.dialog .btn, .dialog .verdict'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+  },
   rx(i) { const p = S.ps[i]; p.stars.pull = S.t - p.from <= GRACE; S.modal = { type: 'rx', i: Number(i) }; dirty = true; },
   rxpick(v) {
     const m = S.modal, p = S.ps[m.i];
@@ -710,6 +1457,11 @@ const actions = {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]');
   if (b && !b.disabled) { actions[b.dataset.act](b.dataset.v); if (dirty) render(); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const b = e.target.closest('[data-act][role="button"]');
+  if (b && !b.disabled) { e.preventDefault(); actions[b.dataset.act](b.dataset.v); if (dirty) render(); }
 });
 
 /* ---------- views ---------- */
@@ -736,27 +1488,43 @@ function hintText() {
 
 function viewIntro() {
   const bk = best[bestKey(HARD)];
+  const shiftIco = { am: 'sunrise', pm: 'sun', ev: 'moon' };
   return `<div class="sheet">
-    <p class="kicker">候診小遊戲</p>
-    <h1>準時的診所</h1>
-    <p class="lead">等候的時候，換你來當診所的護理師或醫師。</p>
-    <div class="shifts" role="group" aria-label="選擇診次">${Object.values(SHIFTS).map((s) => `<button class="shift" data-act="shift" data-v="${s.key}" aria-pressed="${SHIFT === s}"><b>${s.name}</b><small>${fmt(s.base)}${s.key === NOW_SHIFT ? '・現在' : ''}</small></button>`).join('')}</div>
+    <div class="hero-wrap">
+      <div>
+        <p class="kicker">候診小遊戲</p>
+        <h1>準時的診所</h1>
+        <p class="lead">等候的時候，換你來當診所的護理師或醫師。</p>
+      </div>
+      ${heroArt()}
+    </div>
+    <div class="shifts" role="group" aria-label="選擇診次">${Object.values(SHIFTS).map((s) => `<button class="shift" data-act="shift" data-v="${s.key}" aria-pressed="${SHIFT === s}"><span class="shift-ico">${ico(shiftIco[s.key])}</span><b>${s.name}</b><small>${fmt(s.base)}${s.key === NOW_SHIFT ? '・現在' : ''}</small></button>`).join('')}</div>
     <p class="note">${SHIFT.note}</p>
     <div class="shifts two" role="group" aria-label="選擇難度">
-      <button class="shift" data-act="level" data-v="0" aria-pressed="${!HARD}"><b>一般</b><small>每位 7 分鐘</small></button>
-      <button class="shift" data-act="level" data-v="1" aria-pressed="${HARD}"><b>挑戰</b><small>每位 5 分鐘</small></button></div>
+      <button class="shift" data-act="level" data-v="0" aria-pressed="${!HARD}"><span class="shift-ico">${ico('leaf')}</span><b>一般</b><small>每位 7 分鐘</small></button>
+      <button class="shift" data-act="level" data-v="1" aria-pressed="${HARD}"><span class="shift-ico">${ico('bolt')}</span><b>挑戰</b><small>每位 5 分鐘</small></button></div>
     ${HARD ? '<p class="note">挑戰模式：時段縮短成 5 分鐘，一定有人過號，候診超過 3 分鐘就亮黃燈、6 分鐘亮紅燈。試玩教學還是用一般難度。</p>' : ''}
-    <div class="who"><label for="pname">暱稱（可以不填，會顯示在排行榜上，請不要用真實全名）</label>
+    <div class="who"><label for="pname">暱稱（可以不填，會顯示在排行榜上）</label>
       <input id="pname" maxlength="8" autocomplete="off" placeholder="例如：小美" value="${esc(playerName)}"></div>
-    <section class="mode"><h2>護理師</h2>
-      <p>照顧候診區和針灸區：叫號、留針時間到了拔針、給領藥號。</p>
-      <div class="row"><button class="btn" data-act="tutorial">試玩教學</button><button class="btn ghost" data-act="start" data-v="2">直接開始</button></div>
-    </section>
-    <section class="mode"><h2>醫師</h2>
-      <p>每位患者 ${HARD ? 5 : 7} 分鐘：四診、決定針灸或開藥、下針，決定處置後還要記得寫健保卡。</p>
-      <div class="row"><button class="btn" data-act="dtutorial">試玩教學</button><button class="btn ghost" data-act="dstart">直接開始</button></div>
-    </section>
-    <div class="row"><button class="btn ghost" data-act="board" data-v="${HARD ? 'nh' : 'n'}">看排行榜</button></div>
+    <div class="role-grid">
+      <section class="role-card">
+        <div class="role-card-art">${roleArt('nurse')}</div>
+        <div class="role-card-body">
+          <h2>護理師</h2>
+          <p>照顧候診區和針灸區：叫號、留針時間到了拔針、敷貼、給領藥號。</p>
+          <div class="row"><button class="btn small" data-act="tutorial">${ico('play')}試玩教學</button><button class="btn small ghost" data-act="start" data-v="2">直接開始</button></div>
+        </div>
+      </section>
+      <section class="role-card">
+        <div class="role-card-art">${roleArt('doctor')}</div>
+        <div class="role-card-body">
+          <h2>醫師</h2>
+          <p>每位患者 ${HARD ? 5 : 7} 分鐘：四診、決定針灸或開藥、下針，還要記得寫健保卡。</p>
+          <div class="row"><button class="btn small" data-act="dtutorial">${ico('play')}試玩教學</button><button class="btn small ghost" data-act="dstart">直接開始</button></div>
+        </div>
+      </section>
+    </div>
+    <div class="row"><button class="btn ghost" data-act="board" data-v="${HARD ? 'nh' : 'n'}">${ico('trophy')}看排行榜</button></div>
     <p class="fine">${bk ? SHIFT.name + (HARD ? '挑戰' : '') + '護理師最佳紀錄：' + bk + ' 顆星。' : ''}叫到你的號碼時，直接放下手機就好。遊戲內容僅供衛教參考，不能取代醫師的診斷與指示。</p>
   </div>`;
 }
@@ -766,21 +1534,33 @@ const otherShifts = (mode) => Object.values(SHIFTS).filter((s) => s !== SHIFT)
 
 function viewResult() {
   const total = totalStars(), max = S.ps.filter((p) => !p.turned).length * 3;
-  const mark = (v) => v ? '<span class="ok">✓</span>' : '<span class="no">—</span>';
+  const ratio = max ? total / max : 0;
+  const title = rankTitle(ratio, NURSE_TITLES);
+  const mark = (v) => v ? '<span class="ok">' + ico('check') + '</span>' : '<span class="no">—</span>';
   const word = S.tut ? '流程都走過一遍了。正式上班會有六位患者，有人會晚到，針灸床也會同時有好幾位。' : total >= max * 0.88 ? '患者都很滿意，診所今天非常準時。' : total >= max * 0.6 ? '大致順利，有幾位患者多等了一下。' : '今天有點手忙腳亂，再試一次會更順。';
   return `<div class="sheet">
     <p class="kicker">${roleName('護理師')}・${S.tut ? '試玩教學' : S.hard ? '挑戰模式・下班了' : '下班了'}</p>
     <h1>${S.tut ? '教學完成' : SHIFT.name + '結束了'}</h1>
-    <p class="score">${total} <small>/ ${max} 顆星${best[bestKey(S.hard)] && !S.tut ? '　最佳 ' + best[bestKey(S.hard)] : ''}</small></p>
-    ${S.tut ? '' : `<p class="title">${playerName ? esc(playerName) + '的' : ''}稱號：${rankTitle(total / max, NURSE_TITLES)}</p>`}
+    <div class="result-hero">
+      <div class="result-hero-main">
+        <p class="score">${total} <small>/ ${max} 顆星${best[bestKey(S.hard)] && !S.tut ? '　最佳 ' + best[bestKey(S.hard)] : ''}</small></p>
+        ${S.tut ? '' : `<div>${levelHtml(ratio)}</div><p class="title">${playerName ? esc(playerName) + '的' : ''}稱號：${title}</p>`}
+      </div>
+      ${S.tut ? avatarSvg('nurse', 'happy', 'lg') : sealSvg(title, ratio)}
+    </div>
     <p class="lead">${word}</p>
-    ${S.tut ? '' : `<p>下班時間 ${fmt(S.endT)}，${SHIFT.name}到 ${fmt(CLOSE)}。${S.endT > CLOSE ? '醫師把掛到號的患者都看完才下班。' : '準時下班。'}</p>`}
+    ${S.tut ? '' : `<p>${ico('clock')} 下班時間 <b>${fmt(S.endT)}</b>，${SHIFT.name}到 ${fmt(CLOSE)}。${S.endT > CLOSE ? '醫師把掛到號的患者都看完才下班。' : '準時下班。'}</p>`}
     <table class="recap">
-      <tr><th>患者</th><th>候診沒有久等</th><th>拔針、敷貼、領藥號準時</th><th>衛教答對</th></tr>
-      ${S.ps.map((p) => p.turned ? `<tr><td>${p.n}</td><td colspan="3" class="no">${p.turned}，無法看診</td></tr>` : `<tr><td>${p.n}</td><td>${p.pen ? '<span class="minus">−1</span>' : mark(p.stars.call)}</td><td>${mark(p.stars.pull)}</td><td>${mark(p.stars.quiz)}</td></tr>`).join('')}
+      <tr><th>患者</th><th>候診準時</th><th>處置準時</th><th>衛教答對</th></tr>
+      ${S.ps.map((p) => {
+        const mood = p.turned ? 'warn' : (p.pen ? 'urgent' : starCount(p) === 3 ? 'happy' : 'calm');
+        return p.turned
+          ? `<tr><td><span class="recap-pt">${avatarSvg(p, mood, 'sm')}${p.n}</span></td><td colspan="3" class="no">${p.turned}，無法看診</td></tr>`
+          : `<tr><td><span class="recap-pt">${avatarSvg(p, mood, 'sm')}${p.n}</span></td><td>${p.pen ? '<span class="minus">−1</span>' : mark(p.stars.call)}</td><td>${mark(p.stars.pull)}</td><td>${mark(p.stars.quiz)}</td></tr>`;
+      }).join('')}
     </table>
     ${S.rank ? rankBlock(S.hard ? 'nh' : 'n', S.rank) : ''}
-    <p class="takeaway">你剛才看到了：醫師每看完一位患者，就要離開診間去針灸區下針。所以候診時診間暫時沒有動靜，通常是醫師正在幫前一位患者針灸。</p>
+    <p class="takeaway">${ico('info')} 你剛才看到了：醫師每看完一位患者，就要離開診間去針灸區下針。所以候診時診間暫時沒有動靜，通常是醫師正在幫前一位患者針灸。</p>
     <div class="row">
       ${S.tut ? '<button class="btn" data-act="start" data-v="2">開始正式上班</button>' : `<button class="btn" data-act="start" data-v="${S.secPerMin}">再玩一次${SHIFT.name}</button>${otherShifts('n')}`}
       <button class="btn ghost" data-act="home">回到首頁</button>
@@ -793,8 +1573,19 @@ function slotStrip() {
     const p = s.pi === null ? null : S.ps[s.pi];
     const missed = p && (p.appt !== s.t || p.missed && (p.st === 'coming' || p.st === 'arrived'));
     const state = !p ? '' : missed ? '過號' : p.st === 'done' ? '完成' : p.st === 'coming' ? '未到' : p.st === 'waiting' ? '候診' : '看診中';
-    return `<span class="slot ${!p ? 'empty' : missed ? 'missed' : p.st === 'done' ? 'done' : ''}"><b>${fmt(s.t)}</b>${p ? p.n : '空號'}<small>${state}</small></span>`;
+    const typeIco = !p ? '' : `<span class="slot-tags">${p.kind === 'acu' ? ico('acu') : ico('med')}${p.patch ? ico('patch') : ''}</span>`;
+    return `<span class="slot ${!p ? 'empty' : missed ? 'missed' : p.st === 'done' ? 'done' : ''}"><b>${fmt(s.t)}${typeIco}</b>${p ? p.n : '空號'}<small>${state}</small></span>`;
   }).join('')}</div>`;
+}
+
+function visitTags(p) {
+  const arr = [];
+  if (p.st === 'arrived') arr.push(`<span class="tag-pill missed">${ico('missed')}過號</span>`);
+  if (p.kind === 'acu') arr.push(`<span class="tag-pill acu">${ico('acu')}針灸</span>`);
+  else arr.push(`<span class="tag-pill med">${ico('med')}內科</span>`);
+  if (p.patch) arr.push(`<span class="tag-pill patch">${ico('patch')}${PATCH.name}</span>`);
+  if (p.st === 'rx') arr.push(`<span class="tag-pill acu">${ico('rx')}待領藥號</span>`);
+  return `<span class="tags">${arr.join('')}</span>`;
 }
 
 function viewGame() {
@@ -803,56 +1594,61 @@ function viewGame() {
   const rp = roomPatient();
   const done = S.ps.filter((p) => p.st === 'done').length;
 
-  const queueHtml = queue.map((p) => `<div class="pt ${p.st === 'waiting' ? '' : 'new'} ${p.st === 'rx' ? '' : 'lv' + (p.lv || 0)}">
-      <span class="ava">${p.s}</span>
-      <span class="who">${p.n}<small>${p.st === 'rx' ? '內科・看完診了，等領藥號' : (p.walkin && !p.slotted ? '現場，沒有預約' : '時段 ' + fmt(p.appt)) + '・' + (p.patch ? '內科＋' + PATCH.name : p.kind === 'med' ? '內科' : '針灸') + '・' + (p.st === 'arrived' ? '過號，插卡沒過' : '候診中') + `<em data-wait="${p.i}"></em>`}</small></span>
-      ${p.st === 'rx' ? `<button class="btn small" data-act="rx" data-v="${p.i}">確認領藥號</button>` : p.st === 'arrived'
-        ? `<button class="btn small" data-act="checkin" data-v="${p.i}">請他去櫃檯</button>`
-        : `<button class="btn small ${roomFree() && canCall(p) ? '' : 'ghost'}" data-act="call" data-v="${p.i}">叫號</button>`}
-    </div>`).join('');
+  const queueHtml = queue.map((p) => {
+    const mood = p.st === 'arrived' || p.lv === 2 ? 'urgent' : p.lv === 1 ? 'warn' : p.st === 'rx' ? 'happy' : 'calm';
+    return `<div class="pt ${p.st === 'waiting' ? '' : 'new'} ${p.st === 'rx' ? '' : 'lv' + (p.lv || 0)}">
+      ${avatarSvg(p, mood)}
+      <span class="who"><b>${p.n}</b> ${visitTags(p)}<small>${p.st === 'rx' ? '看完診了，請確認領藥號' : (p.walkin && !p.slotted ? '現場號' : '時段 ' + fmt(p.appt)) + '・' + (p.st === 'arrived' ? '插卡沒過' : '候診中') + `<em data-wait="${p.i}"></em>`}</small></span>
+      ${p.st === 'rx' ? `<button class="btn small" data-act="rx" data-v="${p.i}">${ico('rx')}領藥號</button>` : p.st === 'arrived'
+        ? `<button class="btn small urgent" data-act="checkin" data-v="${p.i}">請去櫃檯</button>`
+        : `<button class="btn small ${roomFree() && canCall(p) ? '' : 'ghost'}" data-act="call" data-v="${p.i}">${ico('bell')}叫號</button>`}
+    </div>`;
+  }).join('');
 
   let roomHtml;
   if (rp && rp.st === 'inroom') {
-    roomHtml = `<div class="room"><div class="line"><span class="ava">${rp.s}</span>
-      <span>${rp.n}在診間等醫師。醫師在${BED_NAMES[S.doctor]}下針，下完就回來看診。</span></div></div>`;
+    roomHtml = `<div class="room"><div class="room-scene"><span class="room-desk">${ico('desk', 'lg')}</span>${avatarSvg(rp, 'calm')}
+      <span><b>${rp.n}</b>在診間等醫師。醫師在${BED_NAMES[S.doctor]}下針，下完就回來。</span></div></div>`;
   } else if (rp) {
-    roomHtml = `<div class="room"><div class="line"><span class="ava doc">醫</span><span class="ava">${rp.s}</span>
-      <span>${rp.st === 'toBed' ? rp.n + '看完診了，但針灸床都滿了' : '醫師正在幫' + rp.n + '看診（' + rp.c + '）'}</span></div>
+    roomHtml = `<div class="room"><div class="room-scene">${avatarSvg('doc', 'calm')}${avatarSvg(rp, 'calm')}
+      <span>${rp.st === 'toBed' ? `<b>${rp.n}</b>看完診了，針灸床都滿了` : `醫師正在幫 <b>${rp.n}</b> 看診（${rp.c}）`}</span></div>
       <div class="track"><i data-prog="${rp.i}"></i></div></div>`;
   } else if (S.doctor === 'room') {
-    roomHtml = `<div class="room"><div class="line"><span class="ava doc">醫</span><span>醫師在診間，可以叫下一位。</span></div></div>`;
+    roomHtml = `<div class="room"><div class="room-scene">${avatarSvg('doc', 'calm')}<span class="room-desk">${ico('desk', 'lg')}</span><span>醫師在診間，可以叫下一位。</span></div></div>`;
   } else {
-    roomHtml = `<div class="room away"><div class="line"><span>診間沒有人。醫師到${BED_NAMES[S.doctor]}下針去了。</span></div></div>`;
+    roomHtml = `<div class="room away"><div class="room-scene"><span class="room-desk">${ico('arrow', 'lg')}</span><span>診間沒有人。醫師到 <b>${BED_NAMES[S.doctor]}</b> 下針去了。</span></div></div>`;
   }
 
   const bedsHtml = S.beds.map((pi, b) => {
-    if (pi === null) return `<div class="bed free"><span class="no">${BED_NAMES[b]}</span><span class="state">空床</span></div>`;
+    if (pi === null) return `<div class="bed free"><span class="no">${BED_NAMES[b]}</span>${bedSceneSvg('free')}<span class="state">空床</span></div>`;
     const p = S.ps[pi];
     if (p.st === 'needling') return `<div class="bed"><span class="no">${BED_NAMES[b]}</span><span class="name">${p.n}</span>
-      <span class="ava doc">醫</span><span class="state">醫師下針中，共 ${p.count} 針</span></div>`;
+      <div class="row" style="gap:4px;justify-content:center">${avatarSvg('doc', 'calm', 'sm')}${avatarSvg(p, 'calm', 'sm')}</div>
+      <span class="bed-pills">${ico('acu')}下針中・${p.count} 針</span></div>`;
     if (p.st === 'retain') return `<div class="bed"><span class="no">${BED_NAMES[b]}</span><span class="name">${p.n}</span>
-      <span class="ring" data-ring="${p.i}"><b></b></span><span class="state">${p.count} 針，留針剩餘分鐘</span></div>`;
+      <span class="ring" data-ring="${p.i}"><b></b></span>
+      <span class="bed-pills">${ico('acu')}${p.count} 針・剩餘分</span></div>`;
     if (p.st === 'patch') return `<div class="bed ready"><span class="no">${BED_NAMES[b]}</span><span class="name">${p.n}</span>
-      <span class="state">${PATCH.name}，醫師標了 ${p.pcount} 個穴位</span><button class="btn small urgent" data-act="patch" data-v="${p.i}">敷貼</button></div>`;
+      ${bedSceneSvg('patch')}<span class="state">${PATCH.name}・${p.pcount} 處</span><button class="btn small urgent" data-act="patch" data-v="${p.i}">${ico('patch')}敷貼</button></div>`;
     return `<div class="bed ready"><span class="no">${BED_NAMES[b]}</span><span class="name">${p.n}</span>
-      <span class="state" data-over="${p.i}">時間到</span><button class="btn small urgent" data-act="pull" data-v="${p.i}">拔針</button></div>`;
+      ${bedSceneSvg('ready')}<span class="state" data-over="${p.i}">時間到</span><button class="btn small urgent" data-act="pull" data-v="${p.i}">${ico('acu')}拔針</button></div>`;
   }).join('');
 
   return `<header class="bar">
       <span class="clock" id="clock"></span>
       <span class="meta"><span class="role">${roleName('護理師')}${S.hard ? '・挑戰' : ''}</span>　已完成 <b>${done} / ${S.ps.length}</b> 位<br>獲得 <b>${totalStars()}</b> 顆星</span>
-      <button class="btn small ghost" data-act="pause">${S.paused ? '繼續' : '暫停'}</button>
+      <button class="btn small ghost" data-act="pause">${ico(S.paused ? 'play' : 'pause')}${S.paused ? '繼續' : '暫停'}</button>
     </header>
-    <p class="hint" id="hint"></p>
-    <p class="fine sched">${SHIFT.name}到 ${fmt(CLOSE)}，現場掛號 ${fmt(CUTOFF)} 截止。空號留給現場和過號的患者，不加掛。</p>
+    <p class="hint" id="hint"><span class="hint-ico" id="hint-ico">${ico('info')}</span><span id="hint-text"></span></p>
+    <p class="fine sched">${SHIFT.name}至 ${fmt(CLOSE)}・現場 ${fmt(CUTOFF)} 截掛・空號留給現場與過號，不加掛</p>
     ${slotStrip()}
     <div class="floor">
-      <section class="zone"><h2>候診區 <span>過號、叫號、領藥號</span></h2>
+      <section class="zone" id="zone-wait"><h2>${ico('chair')}候診區 <span>過號、叫號、領藥號</span></h2>
         <div class="list">${queueHtml || '<p class="empty">目前沒有人在候診。</p>'}
-          ${next ? `<div class="pt upcoming">下一位預約：${fmt(next.appt)} ${next.n}</div>` : ''}</div>
+          ${next ? `<div class="pt upcoming">${ico('clock')}下一位預約：${fmt(next.appt)} ${next.n}</div>` : ''}</div>
       </section>
-      <section class="zone"><h2>診間 <span>醫師看診的地方</span></h2>${roomHtml}</section>
-      <section class="zone beds"><h2>針灸區 <span>留針 ${RETAIN_MIN} 分鐘，時間到要拔針</span></h2><div class="bedgrid">${bedsHtml}</div></section>
+      <section class="zone" id="zone-room"><h2>${ico('desk')}診間 <span>醫師看診的地方</span></h2>${roomHtml}</section>
+      <section class="zone beds" id="zone-beds"><h2>${ico('bed')}針灸區 <span>留針 ${RETAIN_MIN} 分鐘，時間到要拔針</span></h2><div class="bedgrid">${bedsHtml}</div></section>
     </div>
     ${viewModal()}`;
 }
@@ -862,71 +1658,68 @@ function viewModal() {
   if (!m) return '';
   if (m.type === 'tip') {
     return `<div class="veil"><div class="dialog" role="dialog" aria-label="教學">
-      <p class="kicker">試玩教學</p><h3>${m.title}</h3><p>${m.text}</p>
+      <div class="dialog-head">${avatarSvg('nurse', 'calm')}<div><p class="kicker">試玩教學</p><h3>${m.title}</h3></div></div>
+      <p>${m.text}</p>
       <button class="btn" data-act="tipok">知道了</button>
     </div></div>`;
   }
   const p = S.ps[m.i];
   if (m.type === 'pull') {
     return `<div class="veil"><div class="dialog" role="dialog" aria-label="拔針">
-      <h3>幫${p.n}拔針</h3>
-      <p>紀錄上醫師一共下了 <b>${p.count}</b> 針。把每一針都拔掉，數量要對得上：</p>
-      <div class="needles">${p.needles.map(([area, n], a) => `<div><span>${area}</span>${Array.from({ length: n }, (_, j) => m.out.includes(String(a * 10 + j))
-        ? '<span class="pin out">✓</span>'
-        : `<button class="pin" data-act="needleOut" data-v="${a * 10 + j}" aria-label="拔掉${area}的一針"></button>`).join('')}</div>`).join('')}</div>
-      <p class="verdict ${m.short ? 'bad' : ''}">已拔出 ${m.out.length} 針／紀錄 ${p.count} 針${m.short ? '。數量還不對，還有針沒拔。' : ''}</p>
-      <button class="btn" data-act="pullDone">核對針數，完成拔針</button>
+      <div class="dialog-head">${avatarSvg(p, 'calm')}<div><h3>幫${p.n}拔針</h3><p class="fine">點擊身上的每一根針拔出（共 ${p.count} 針）</p></div></div>
+      ${nurseBodySvg('pull', p.needles, m.out)}
+      ${needleTrayHtml(p.count, m.out.length, m.short)}
+      <button class="btn" data-act="pullDone">${ico('check')}核對針數，完成拔針</button>
     </div></div>`;
   }
   if (m.type === 'noslot') {
     return `<div class="veil"><div class="dialog" role="dialog" aria-label="沒有空號">
-      <h3>櫃檯回覆：今天沒有空號了</h3>
+      <div class="dialog-head">${avatarSvg(p, 'urgent')}<div><h3>櫃檯回覆：沒有空號了</h3><p class="fine">原時段 ${fmt(p.appt)} 已過號</p></div></div>
       <p class="say">「不好意思，我來晚了，剛剛插卡沒有過。」</p>
-      <p>${p.n}原本的時段是 ${fmt(p.appt)}，已經過了。今天剩下的時段都有人，診所不加掛，醫師看完掛到號的患者就準時下班。</p>
+      <p>今天剩下的時段都有人，診所不加掛，醫師看完掛到號的患者就準時下班。</p>
       <button class="btn" data-act="turn">向${p.n}說明，請他改約其他時間</button>
     </div></div>`;
   }
   if (m.type === 'patch') {
     const all = m.out.length >= p.pcount, finished = m.ans.length === m.qs.length;
     return `<div class="veil"><div class="dialog" role="dialog" aria-label="敷貼">
-      <h3>幫${p.n}貼${PATCH.name}</h3>
-      <p>醫師在 ${p.pcount} 個穴位上做了標記。在每個標記上貼一片藥餅：</p>
-      <div class="needles">${p.patch.map(([area, n], a) => `<div><span>${area}</span>${Array.from({ length: n }, (_, j) => m.out.includes(String(a * 10 + j))
-        ? '<span class="pin out patchon">貼</span>'
-        : `<button class="pin mark" data-act="patchOn" data-v="${a * 10 + j}" aria-label="在${area}貼一片"></button>`).join('')}</div>`).join('')}</div>
+      <div class="dialog-head">${avatarSvg(p, 'calm')}<div><h3>幫${p.n}貼${PATCH.name}</h3><p class="fine">點紅圈標記貼上藥餅（已貼 ${m.out.length} / ${p.pcount} 片）</p></div></div>
+      ${nurseBodySvg('patch', p.patch, m.out)}
       ${all ? m.qs.slice(0, m.ans.length + 1).map((q, k) => { const done = k < m.ans.length, ans = m.ans[k];
-        return `${q.pre ? `<p class="say">${q.q}</p><p>${q.pre}</p>` : `<p class="say">${q.q}</p>`}
+        return `${q.pre ? `<p class="say">${q.q}</p><p class="fine">${q.pre}</p>` : `<p class="say">${q.q}</p>`}
           <div class="opts">${q.o.map((t, j) => `<button class="opt ${done && j === q.a ? 'right' : ''} ${done && j === ans && j !== q.a ? 'miss' : ''}" data-act="patchAns" data-v="${j}" ${done ? 'disabled' : ''}>${t}</button>`).join('')}</div>
-          ${done ? `<p class="verdict ${ans === q.a ? 'good' : 'bad'}">${ans === q.a ? '答對了。' : '不太對。'}</p><p>${q.x}</p>` : ''}`; }).join('') : ''}
-      ${finished ? `<p class="assess">最後提醒${p.n}：第一次敷貼${p.child ? '幼童約 30 分鐘' : '成人約一小時'}就自己撕下來，以醫師說明為主。敷貼若有不適感或特殊狀況，建議回診由醫師檢視。</p>
-        <button class="btn" data-act="leave">接著確認領藥號碼</button>` : ''}
+          ${done ? `<div class="edu-card ${ans === q.a ? 'good' : ''}">${eduSvg(q.q)}<div class="edu-body"><span class="verdict ${ans === q.a ? 'good' : 'bad'}">${ans === q.a ? '答對了。' : '不太對。'}</span><span>${q.x}</span></div></div>` : ''}`; }).join('') : ''}
+      ${finished ? `<p class="assess">${ico('clock')} 提醒${p.n}：首次敷貼${p.child ? '幼童約 30 分鐘' : '成人約一小時'}撕下，有不適請回診檢視。</p>
+        <button class="btn" data-act="leave">${ico('rx')}接著確認領藥號碼</button>` : ''}
     </div></div>`;
   }
   if (m.type === 'rx') {
     // 錯誤選項：號碼加 1，以及號碼差 10（號碼小於等於 10 時改成加 10，避免出現負數或 0）
     const nums = [p.rxNo + 1, p.rxNo, p.rxNo > 10 ? p.rxNo - 10 : p.rxNo + 10], opts = nums.map((_, k) => nums[(k + p.i) % 3]);
     return `<div class="veil"><div class="dialog" role="dialog" aria-label="確認領藥號">
-      <h3>確認領藥號碼</h3>
+      <div class="dialog-head">${avatarSvg(p, 'happy')}<div><h3>確認領藥號碼</h3><p class="fine">核對藥單號碼後請他去櫃檯批價</p></div></div>
       <p class="say">「護理師，${p.kind === 'med' ? '我今天只有拿藥，' : '醫師說還有開藥，'}接下來要去哪裡？」</p>
       <div class="reader">
-        <div class="card"><span>藥單</span><b>${p.rxNo} 號</b></div>
+        <div class="rx-slip">
+          <div class="rx-slip-top"><span>領藥單</span>${ico('med')}</div>
+          <div class="rx-slip-body"><b>${p.rxNo} 號</b><small>準時的診所</small></div>
+        </div>
         <dl>
           <div><dt>姓名</dt><dd>${p.s}○○</dd></div>
           <div><dt>今日</dt><dd>${p.kind === 'med' ? '內科開藥' : '針灸＋開藥'}</dd></div>
         </dl>
       </div>
-      <p>跟${p.n}核對藥單上的領藥號碼，再請他到櫃檯批價：</p>
       <div class="opts ${m.wrong !== undefined ? 'wrong' : ''}">${opts.map((v) => `<button class="opt ${m.wrong === v ? 'miss' : ''}" data-act="rxpick" data-v="${v}"><span>「您的領藥號是 <b>${v}</b> 號，請到櫃檯批價。」</span></button>`).join('')}</div>
       ${m.wrong !== undefined ? '<p class="verdict bad">號碼和藥單不一樣，再核對一次。</p>' : ''}
     </div></div>`;
   }
   const q = p.quiz, answered = m.ans !== null;
   return `<div class="veil"><div class="dialog" role="dialog" aria-label="針後衛教">
-    <h3>${p.kind === 'med' ? p.n + '的用藥衛教' : '幫' + p.n + '拔好針了'}</h3>
+    <div class="dialog-head">${avatarSvg(p, answered ? 'happy' : 'calm')}<div><h3>${p.kind === 'med' ? p.n + '的用藥衛教' : '幫' + p.n + '拔好針了'}</h3><p class="fine">答對衛教問題可獲得衛教星</p></div></div>
     <p class="say">「護理師，${q.q}」</p>
     <div class="opts">${q.o.map((o, k) => `<button class="opt ${answered && k === q.a ? 'right' : ''} ${answered && k === m.ans && k !== q.a ? 'miss' : ''}" data-act="answer" data-v="${k}" ${answered ? 'disabled' : ''}>${o}</button>`).join('')}</div>
-    ${answered ? `<p class="verdict ${m.ans === q.a ? 'good' : 'bad'}">${m.ans === q.a ? '答對了。' : '不太對。'}</p><p>${q.x}</p>
-      <button class="btn" data-act="leave">${p.med && !p.rxDone ? '接著確認領藥號碼' : '請' + p.n + '去櫃檯批價'}</button>` : ''}
+    ${answered ? `<div class="edu-card ${m.ans === q.a ? 'good' : ''}">${eduSvg(q.q)}<div class="edu-body"><span class="verdict ${m.ans === q.a ? 'good' : 'bad'}">${m.ans === q.a ? '答對了。' : '不太對。'}</span><span>${q.x}</span></div></div>
+      <button class="btn" data-act="leave">${p.med && !p.rxDone ? ico('rx') + '接著確認領藥號碼' : ico('check') + '請' + p.n + '去櫃檯批價'}</button>` : ''}
   </div></div>`;
 }
 
@@ -983,15 +1776,17 @@ const SPOTS = {
 };
 const SPOT_LABEL = { '頭部': [182, 22], '頸部': [182, 60], '肩膀': [182, 84], '手': [-30, 256], '腹部': [186, 186], '膝蓋': [150, 316], '小腿': [150, 362] };
 function needleFigure(p, c) {
-  return `<div class="figure"><svg viewBox="-34 0 268 424" data-act="dmiss" role="group" aria-label="下針位置圖">
-    <g class="body"><circle cx="100" cy="36" r="26"/><rect x="90" y="56" width="20" height="30"/><rect x="62" y="80" width="76" height="150" rx="24"/>
-      <line x1="58" y1="98" x2="30" y2="232"/><line x1="142" y1="98" x2="170" y2="232"/><line class="leg" x1="82" y1="222" x2="80" y2="404"/><line class="leg" x1="118" y1="222" x2="120" y2="404"/></g>
-    ${p.plan.map(([a, n], ai) => `<text class="arealabel" x="${SPOT_LABEL[a][0]}" y="${SPOT_LABEL[a][1]}">${a}</text>` + Array.from({ length: n }, (_, j) => {
-      const [x, y] = SPOTS[a][j], id = ai * 10 + j;
-      return c.placed.includes(String(id))
-        ? `<g class="spot on" data-act="noop"><circle class="hit" cx="${x}" cy="${y}" r="15"/><circle class="dot" cx="${x}" cy="${y}" r="7"/></g>`
-        : `<g class="spot" data-act="dpin" data-v="${id}" role="button" tabindex="0" aria-label="在${a}下一針"><circle class="hit" cx="${x}" cy="${y}" r="15"/><circle class="dot" cx="${x}" cy="${y}" r="7"/></g>`;
-    }).join('')).join('')}
+  return `<div class="figure"><span class="view-badge">正面（穴位下針圖）</span><svg viewBox="-34 0 268 424" data-act="dmiss" role="group" aria-label="下針位置圖">
+    ${humanSilhouette('front')}
+    ${p.plan.map(([a, n], ai) => {
+      const pts = BODY_SPOTS.front[a] || SPOTS[a], lbl = BODY_LABELS[a] || SPOT_LABEL[a];
+      return `<text class="arealabel" x="${lbl[0]}" y="${lbl[1]}">${a}</text>` + Array.from({ length: n }, (_, j) => {
+        const [x, y] = pts[j], id = ai * 10 + j;
+        return c.placed.includes(String(id))
+          ? `<g class="spot on" data-act="noop"><circle class="hit" cx="${x}" cy="${y}" r="16"/><circle class="dot" cx="${x}" cy="${y}" r="6.5"/>${pinArt(x, y, 'var(--doctor)')}</g>`
+          : `<g class="spot" data-act="dpin" data-v="${id}" role="button" tabindex="0" aria-label="在${a}下一針"><circle class="hit" cx="${x}" cy="${y}" r="16"/><circle class="pulse-ring" cx="${x}" cy="${y}" r="11"/><circle class="dot" cx="${x}" cy="${y}" r="7"/></g>`;
+      }).join('');
+    }).join('')}
   </svg></div>`;
 }
 
@@ -1000,7 +1795,7 @@ const dP = () => D.ps[D.i];
 const dTotal = () => dP().plan.reduce((s, a) => s + a[1], 0);
 const dSeen = () => D.cur.seen.filter(Boolean).length;
 const newCur = () => ({ seen: [false, false, false, false], acu: false, med: false, told: false, card: false, cardFor: '', rewrites: 0, patch: false, patchOK: false, patchNo: false, pq: null, placed: [], miss: 0, willFaint: false, faint: false, miscount: null, start: D.t });
-const stars3 = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+const stars3 = (n) => starIcons(n, 3);
 const dNext = () => D.ps.find((p) => p.st !== 'done');
 const dBusy = () => D.busy.find((b) => D.t >= b.from && D.t < b.to);
 // 下一位已經報到、時段也到了、診間是空的，才可以叫號
@@ -1155,7 +1950,12 @@ Object.assign(actions, {
   dtoggle(k) { const c = D.cur; c[k] = !c[k]; c.told = false; if (k === 'patch') c.patchOK = false; dirty = true; },
   // 敷貼是自費項目：隨機抽 3 題，全部答對患者才會同意
   dpitch() { const c = D.cur; c.pq = { list: PATCH_Q.slice().sort(() => Math.random() - 0.5).slice(0, 3), k: 0, ans: null }; D.phase = 'pitch'; dirty = true; window.scrollTo(0, 0); },
-  dpans(k) { if (D.cur.pq.ans === null) { D.cur.pq.ans = Number(k); dirty = true; } },
+  dpans(k) {
+    if (D.cur.pq.ans === null) {
+      D.cur.pq.ans = Number(k); dirty = true;
+      requestAnimationFrame(() => { const el = $('.case .btn, .case .verdict'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+    }
+  },
   dpnext() {
     const c = D.cur, q = c.pq.list[c.pq.k], p = dP();
     dirty = true; window.scrollTo(0, 0);
@@ -1188,77 +1988,86 @@ Object.assign(actions, {
 function dStrip() {
   const b = dBusy(), label = { coming: '未到', waiting: '已報到', pre: '在診間等', inroom: '看診中', done: '完成' };
   return `<div class="slots" aria-label="候診現況">${D.ps.map((p) => `<span class="slot ${p.st === 'done' ? 'done' : ''} ${p.st === 'inroom' ? 'now' : ''} ${dLv(p) ? 'lv' + dLv(p) : ''}"><b>${fmt(p.appt)}</b>${p.n}<small>${label[p.st]}${dLv(p) ? '，久等' : ''}</small></span>`).join('')}</div>
-    <p class="nurse ${b ? 'busy' : ''}">護理師：${b ? '正' + b.what + '，暫時沒辦法叫號' : '在診間外待命，時間到會幫你叫號'}</p>
-    ${D.pend.length ? `<button class="btn small urgent" data-act="dfix">補寫${D.pend[0].n}的健保卡（他拔針前要寫好）</button>` : ''}`;
+    <div class="nurse ${b ? 'busy' : ''}">${avatarSvg('nurse', b ? 'warn' : 'calm', 'sm')}<span><b>護理師：</b>${b ? '正' + b.what + '，暫時沒辦法叫號' : '在診間外待命，時間到會幫你叫號'}</span></div>
+    ${D.pend.length ? `<button class="btn small urgent" data-act="dfix">${ico('card')}補寫${D.pend[0].n}的健保卡（他拔針前要寫好）</button>` : ''}`;
 }
 
 function viewDoctor() {
   if (D.phase === 'end') return viewDoctorEnd();
   const p = D.i === null ? null : dP(), c = D.cur;
+  const examIco = ['look', 'listen', 'ask', 'pulse'];
   let body;
   if (D.phase === 'idle') {
     const nx = dNext(), call = dCallable(), b = dBusy(), r = D.last;
-    body = `${r ? `<div class="assess"><b>${r.n}看完了　滿意度 <span class="stars">${stars3(r.sat)}</span>　${r.onTime ? '時段內完成，加 1 顆星' : '超過時段'}</b>
+    body = `${r ? `<div class="assess"><div class="row">${avatarSvg(r.n, r.faint ? 'dizzy' : r.sat >= 3 ? 'happy' : 'calm', 'sm')}<b>${r.n}看完了</b> ${stars3(r.sat)} <span class="tag-pill ${r.onTime ? 'med' : 'missed'}">${r.onTime ? '時段內完成 +1★' : '超過時段'}</span></div>
         <ul class="plain">${r.notes.map((t) => `<li>${t}</li>`).join('')}</ul></div>` : ''}
       ${call
-        ? (b ? `<p class="hint alert">可以叫${nx.n}了，但護理師${'正' + b.what}，沒辦法叫號。</p><button class="btn" data-act="dself">自己叫${nx.n}進來</button>`
-             : `<p class="hint">${nx.n}已經報到，護理師正要叫號。</p><button class="btn ghost" data-act="dself">不等了，自己叫${nx.n}進來</button>`)
-        : `<p class="hint">${nx.st === 'waiting' ? nx.n + '已經插卡報到，時段是 ' + fmt(nx.appt) + '。今天第一位要等時段到了才能叫號。' : '下一位是 ' + fmt(nx.appt) + ' 的' + nx.n + '，還沒到診所。'}</p>
-           <button class="btn ghost" data-act="dskip">休息一下，快轉到${nx.st === 'waiting' ? ' ' + fmt(nx.appt) : '他報到'}</button>`}`;
+        ? (b ? `<p class="hint alert"><span class="hint-ico">${ico('warn')}</span><span>可以叫 <b>${nx.n}</b> 了，但護理師正${b.what}，沒辦法叫號。</span></p><button class="btn" data-act="dself">${ico('bell')}自己叫${nx.n}進來</button>`
+             : `<p class="hint"><span class="hint-ico">${ico('bell')}</span><span><b>${nx.n}</b> 已經報到，護理師正要叫號。</span></p><button class="btn ghost" data-act="dself">不等了，自己叫${nx.n}進來</button>`)
+        : `<p class="hint"><span class="hint-ico">${ico('clock')}</span><span>${nx.st === 'waiting' ? nx.n + '已經插卡報到，時段是 ' + fmt(nx.appt) + '。今天第一位要等時段到了才能叫號。' : '下一位是 ' + fmt(nx.appt) + ' 的' + nx.n + '，還沒到診所。'}</span></p>
+           <button class="btn ghost" data-act="dskip">${ico('play')}休息一下，快轉到${nx.st === 'waiting' ? ' ' + fmt(nx.appt) : '他報到'}</button>`}`;
   } else if (D.phase === 'room') {
     const [line, note, blocked] = c.told ? reaction(p, c) : [];
     const st = STATES[p.state];
-    body = `<p class="say">${playerName ? p.say.replace('「醫師', '「' + esc(playerName) + '醫師') : p.say}</p>
+    const pMood = c.seen.some(Boolean) && p.state !== 'ok' ? (p.state === 'nervous' ? 'nervous' : 'dizzy') : 'calm';
+    body = `<div class="row" style="align-items:flex-start;flex-wrap:nowrap">
+        ${avatarSvg(p, pMood, 'lg')}
+        <p class="say" style="flex:1">${playerName ? p.say.replace('「醫師', '「' + esc(playerName) + '醫師') : p.say}</p>
+      </div>
       <h2>四診</h2>
       <p class="note">望、聞、問、切各花 ${EXAM_MIN} 分鐘，可以看出患者現在適不適合針灸。也可以省略直接決定，但要承擔風險。</p>
       <div class="exams">${EXAMS.map(([k, label], j) => c.seen[j]
-        ? `<div class="exam open"><b>${k}</b><span>${st.exam[j]}</span></div>`
-        : `<button class="exam" data-act="dexam" data-v="${j}"><b>${k}</b><span>${label}</span></button>`).join('')}</div>
-      ${c.seen.every(Boolean) ? `<p class="assess ${p.state === 'ok' ? '' : 'bad'}"><b>四診合參：${st.label}</b></p>` : ''}
+        ? `<div class="exam open"><span class="exam-badge">${ico(examIco[j])}</span><div><div class="exam-title"><b>${k}</b></div><span>${st.exam[j]}</span></div></div>`
+        : `<button class="exam" data-act="dexam" data-v="${j}"><span class="exam-badge">${ico(examIco[j])}</span><div><div class="exam-title"><b>${k}</b><small>${label}</small></div></div></button>`).join('')}</div>
+      ${c.seen.every(Boolean) ? `<div class="assess ${p.state === 'ok' ? '' : 'bad'}"><div class="contra-stamp"><span class="contra-icon">${ico(p.state === 'ok' ? 'check' : 'noacu', 'lg')}</span><div><b>四診合參：${st.label}</b><p class="fine">${p.state === 'ok' ? '氣血平穩，可依主訴與患者意願安排處置。' : '此時硬針容易暈針，建議先開藥調理！'}</p></div></div></div>` : ''}
       <h2>今天怎麼處置？</h2>
       <div class="toggles ${PATCH ? 'three' : ''}">
-        <button class="toggle" data-act="dtoggle" data-v="acu" aria-pressed="${c.acu}">針灸<small>${c.acu ? '要針' : '不針'}</small></button>
-        <button class="toggle" data-act="dtoggle" data-v="med" aria-pressed="${c.med}">開藥<small>${c.med ? '要開' : '不開'}</small></button>
-        ${PATCH ? `<button class="toggle" data-act="dtoggle" data-v="patch" aria-pressed="${c.patch}">${PATCH.name}<small>${c.patchOK ? '患者同意' : c.patch ? '要建議' : '自費，不建議'}</small></button>` : ''}
+        <button class="toggle" data-act="dtoggle" data-v="acu" aria-pressed="${c.acu}"><span class="toggle-ico">${ico('acu', 'lg')}</span>針灸<small>${c.acu ? '要針' : '不針'}</small></button>
+        <button class="toggle" data-act="dtoggle" data-v="med" aria-pressed="${c.med}"><span class="toggle-ico">${ico('med', 'lg')}</span>開藥<small>${c.med ? '要開' : '不開'}</small></button>
+        ${PATCH ? `<button class="toggle" data-act="dtoggle" data-v="patch" aria-pressed="${c.patch}"><span class="toggle-ico">${ico('patch', 'lg')}</span>${PATCH.name}<small>${c.patchOK ? '患者同意' : c.patch ? '要建議' : '自費，不建議'}</small></button>` : ''}
       </div>
       ${!c.told ? `<button class="btn" data-act="dtell">告訴患者這個安排</button>`
         : `<p class="say">${line}</p><p class="note">${note} 想調整的話，直接改上面的選擇。</p>
           ${blocked ? '' : c.patch && !c.patchOK
             ? (p.fit
-              ? `<p class="say">「${PATCH.name}？那是要自費的嗎？我不太了解……」</p><button class="btn" data-act="dpitch">向患者說明${PATCH.name}（要答對 3 題）</button>`
+              ? `<p class="say">「${PATCH.name}？那是要自費的嗎？我不太了解……」</p><button class="btn" data-act="dpitch">${ico('patch')}向患者說明${PATCH.name}（要答對 3 題）</button>`
               : `<p class="say">「我這個問題也要貼${PATCH.name}嗎？」</p><p class="note">${p.nofit || ''}${PATCH.name}是調理體質的預防療法，適合呼吸道過敏、腸胃敏感、手腳冰冷、宮寒經痛、筋骨痠痛、容易疲勞這類長期的困擾。${p.n}這次不適合，請取消這個選項。</p>`)
-            : `<button class="cardbtn ${cardOK(c) ? 'ok' : ''}" data-act="dcard" ${cardOK(c) ? 'disabled' : ''}><b>健保卡</b><span>${cardOK(c) ? '醫令已輸入，寫卡完成' : c.card ? '處置改過了，要重新寫卡' : '處置決定了，輸入醫令後寫卡'}</span></button>
-              <button class="btn" data-act="dgo">${c.acu ? '就這樣，帶患者去針灸區' : c.patch ? '就這樣，標記穴位，請護理師敷貼' : '就這樣，開藥，請護理師給領藥號'}</button>`}`}`;
+            : `<button class="cardbtn ${cardOK(c) ? 'ok' : ''}" data-act="dcard" ${cardOK(c) ? 'disabled' : ''}>
+                <span class="nhi-mini" aria-hidden="true"><span class="chip"></span><span class="led"></span><span>健保卡</span></span>
+                <span><b>${cardOK(c) ? '寫卡完成' : '寫健保卡'}</b><br><small style="color:var(--muted)">${cardOK(c) ? '醫令已輸入，可直接進行下一步' : c.card ? '處置改過了，請重新寫卡' : '處置決定了，點此輸入醫令後寫卡'}</small></span>
+              </button>
+              <button class="btn" data-act="dgo">${c.acu ? ico('acu') + '就這樣，帶患者去針灸區' : c.patch ? ico('patch') + '就這樣，標記穴位，請護理師敷貼' : ico('rx') + '就這樣，開藥，請護理師給領藥號'}</button>`}`}`;
   } else if (D.phase === 'pitch') {
     const q = c.pq.list[c.pq.k], done = c.pq.ans !== null, ok = c.pq.ans === q.a;
-    body = `<h2>向${p.n}說明${PATCH.name}（${c.pq.k + 1} / 3）</h2>
-      ${c.pq.k === 0 ? `<p class="assess">${PATCH.name}${PATCH_INFO}</p>` : ''}
-      <p class="note">${PATCH.name}是自費項目，患者可以拒絕。三題都答對，他才會同意。</p>
+    body = `<div class="dialog-head">${avatarSvg(p, done ? (ok ? 'happy' : 'warn') : 'calm')}<div><h2>向${p.n}說明${PATCH.name}（${c.pq.k + 1} / 3）</h2><p class="fine">自費項目，三題都答對患者才會同意</p></div></div>
+      ${c.pq.k === 0 ? `<div class="edu-card">${eduSvg(PATCH.name)}<div class="edu-body">${PATCH.name}${PATCH_INFO}</div></div>` : ''}
       <p class="say">${q.q}</p>
       <div class="opts">${q.o.map((o, k) => `<button class="opt ${done && k === q.a ? 'right' : ''} ${done && k === c.pq.ans && k !== q.a ? 'miss' : ''}" data-act="dpans" data-v="${k}" ${done ? 'disabled' : ''}>${o}</button>`).join('')}</div>
-      ${done ? `<p class="verdict ${ok ? 'good' : 'bad'}">${ok ? '說明得很清楚。' : '這樣說不太對。'}</p><p>${q.x}</p>
+      ${done ? `<div class="edu-card ${ok ? 'good' : ''}">${eduSvg(q.q)}<div class="edu-body"><span class="verdict ${ok ? 'good' : 'bad'}">${ok ? '說明得很清楚。' : '這樣說不太對。'}</span><span>${q.x}</span></div></div>
         <button class="btn" data-act="dpnext">${!ok ? '患者還是有疑慮，回到診間' : c.pq.k < 2 ? '下一個問題' : '患者聽懂了，回到診間'}</button>` : ''}`;
   } else if (D.phase === 'acu') {
     const total = dTotal(), done = c.placed.length;
-    body = `<h2>針灸區：把針下完</h2>
-      <p class="note">圖上每個圓點是一個要下針的穴位，點一下就是下一針（${PIN_MIN} 分鐘）。全部下完才算完成治療，沒對準會多花時間。</p>
+    body = `<h2>${ico('acu')} 針灸區：把針下完</h2>
+      <p class="note">點圖上的紅圈穴位下針（每針 ${PIN_MIN} 分鐘）。全部下完才算完成，沒對準會多花時間。</p>
       ${needleFigure(p, c)}
-      <p><b>已下 ${done} / ${total} 針</b>　${p.plan.map(([a, n], ai) => a + ' ' + c.placed.filter((id) => Math.floor(id / 10) === ai).length + '/' + n).join('、')}</p>
-      <div class="row">${done === total ? '<button class="btn" data-act="dneedled">針都下好了</button>' : ''}
+      <div class="tray"><div class="tray-hd"><span>下針進度</span><b>已下 ${done} / ${total} 針</b></div>
+        <div class="fine">${p.plan.map(([a, n], ai) => a + ' ' + c.placed.filter((id) => Math.floor(id / 10) === ai).length + '/' + n).join('・')}</div>
+      </div>
+      <div class="row">${done === total ? '<button class="btn" data-act="dneedled">' + ico('check') + '針都下好了</button>' : ''}
         ${done === 0 ? '<button class="btn ghost" data-act="dback">回診間改安排</button>' : ''}</div>`;
   } else if (D.phase === 'faint') {
-    body = `<p class="kicker">突發狀況</p><h2>${p.n}暈針了</h2>
+    body = `<div class="faint-banner">${avatarSvg(p, 'dizzy', 'lg')}<div><p class="kicker" style="color:var(--cinnabar)">突發狀況</p><h2>${p.n}暈針了</h2></div></div>
       <p class="say">「醫師……我頭好暈，想吐……」</p>
       <p>患者臉色發白、冒冷汗。你立刻把針全部拔掉，讓他躺平休息、喝點溫水。</p>
-      <div class="assess bad"><span>事後詢問：${STATES[p.state].exam[2]}</span><b>${STATES[p.state].label}</b></div>
+      <div class="assess bad"><div class="contra-stamp"><span class="contra-icon">${ico('noacu', 'lg')}</span><div><span>事後詢問：${STATES[p.state].exam[2]}</span><br><b>${STATES[p.state].label}</b></div></div></div>
       <p class="note">處理暈針花了 ${FAINT_MIN} 分鐘，這次針灸也沒有完成。候診的患者都被耽誤了。</p>
       <button class="btn" data-act="ddone">患者恢復了，回診間</button>`;
   } else {
     const total = dTotal(), opts = [total, total + 1, total > 1 ? total - 1 : total + 2], order = opts.map((_, k) => opts[(k + D.i) % 3]);
     const done = c.miscount !== null;
-    body = `<h2>核對針數</h2>
+    body = `<h2>${ico('acu')} 核對針數</h2>
       <p>下完針，要把總針數告訴護理師，拔針的時候才對得上。</p>
-      <p class="assess">${p.plan.map(([a, n]) => a + ' ' + n + ' 針').join('、')}</p>
+      <div class="assess"><div class="tags">${p.plan.map(([a, n]) => `<span class="tag-pill acu">${ico('acu')}${a} ${n} 針</span>`).join('')}</div></div>
       <p>一共下了幾針？</p>
       <div class="opts">${order.map((v) => `<button class="opt ${done && v === total ? 'right' : ''}" data-act="dcount" data-v="${v}" ${done ? 'disabled' : ''}>${v} 針</button>`).join('')}</div>
       ${done ? `<p class="verdict ${c.miscount ? 'bad' : 'good'}">${c.miscount ? '數錯了，正確是 ' + total + ' 針。重新清點多花了 ' + RECOUNT_MIN + ' 分鐘。' : '正確。護理師記下了 ' + total + ' 針。'}</p>
@@ -1270,7 +2079,8 @@ function viewDoctor() {
       <button class="btn small ghost" data-act="home">離開</button></header>
     <div class="case">${dStrip()}${body}</div>
     ${D.modal ? `<div class="veil"><div class="dialog" role="dialog" aria-label="教學">
-      <p class="kicker">試玩教學</p><h3>${D.modal.title}</h3><p>${D.modal.text}</p>
+      <div class="dialog-head">${avatarSvg('doc', 'calm')}<div><p class="kicker">試玩教學</p><h3>${D.modal.title}</h3></div></div>
+      <p>${D.modal.text}</p>
       <button class="btn" data-act="dtipok">知道了</button></div></div>` : ''}`;
 }
 
@@ -1282,14 +2092,22 @@ function dScore() {
   return { n, sat, onT, late, bonus, faint, pat, fitN, total, max };
 }
 function viewDoctorEnd() {
-  if (D.tut) return `<div class="case"><p class="kicker">試玩教學</p><h1>教學完成</h1>
-    <p class="lead">流程都走過一遍了。正式看診有五位患者，每局會有人空腹或太累，護理師也會有忙不過來的時候。</p>
-    <ul class="notes">${D.log.map((r) => `<li><b>${r.n}</b>　滿意度 ${stars3(r.sat)}<br>${r.notes.join(' ')}</li>`).join('')}</ul>
+  if (D.tut) return `<div class="case"><p class="kicker">試玩教學</p>
+    <div class="result-hero"><div class="result-hero-main"><h1>教學完成</h1><p class="lead">流程都走過一遍了。正式看診有五位患者，每局會有人空腹或太累，護理師也會有忙不過來的時候。</p></div>${avatarSvg('doc', 'happy', 'lg')}</div>
+    <ul class="notes">${D.log.map((r) => `<li class="fb-card">${avatarSvg(r.n, r.faint ? 'dizzy' : r.sat >= 3 ? 'happy' : 'calm', 'sm')}<div class="fb-body"><div><b>${r.n}</b> ${stars3(r.sat)}</div><span>${r.notes.join(' ')}</span></div></li>`).join('')}</ul>
     <div class="row"><button class="btn" data-act="dstart">開始正式看診</button><button class="btn ghost" data-act="home">回到首頁</button></div></div>`;
   const { n, sat, onT, late, bonus, faint, pat, fitN, total, max } = dScore();
+  const ratio = max ? total / max : 0;
+  const title = rankTitle(ratio, DOC_TITLES);
   return `<div class="case"><p class="kicker">${roleName('醫師')}・${D.hard ? '挑戰模式' : '醫師模式'}</p><h1>${SHIFT.name}結束了</h1>
-    <p class="score">${total} <small>/ ${max} 顆星</small></p>
-    <p class="title">${playerName ? esc(playerName) + '的' : ''}稱號：${rankTitle(total / max, DOC_TITLES)}</p>
+    <div class="result-hero">
+      <div class="result-hero-main">
+        <p class="score">${total} <small>/ ${max} 顆星</small></p>
+        <div>${levelHtml(ratio)}</div>
+        <p class="title">${playerName ? esc(playerName) + '的' : ''}稱號：${title}</p>
+      </div>
+      ${sealSvg(title, ratio)}
+    </div>
     <dl class="tally">
       <dt>滿意度</dt><dd>${sat} / ${n * 3} 顆星</dd>
       <dt>時段內看完</dt><dd>${onT} / ${n} 位，加 ${onT} 顆星</dd>
@@ -1302,8 +2120,8 @@ function viewDoctorEnd() {
     </dl>
     ${D.rank ? rankBlock(D.hard ? 'dh' : 'd', D.rank) : ''}
     <h2>患者回診時說</h2>
-    <ul class="notes">${D.log.map((r) => `<li><b>${r.n}</b>${r.fb}</li>`).join('')}</ul>
-    <p class="takeaway">醫師每次都要在患者的意願、身體狀態和看診時間之間取捨，護理師同時要顧候診區和針灸區。來針灸前請穿寬鬆的衣服、不要空腹；如果很累、很緊張或身體不舒服，請先告訴醫師或護理師。留針時不要任意改變姿勢，頭暈、噁心、冒冷汗要馬上說。也請準時報到；怕針可以直接告訴醫師。</p>
+    <ul class="notes">${D.log.map((r) => `<li class="fb-card">${avatarSvg(r.n, r.faint ? 'dizzy' : r.sat >= 3 ? 'happy' : 'calm')}<div class="fb-body"><b>${r.n}</b><span>${r.fb}</span></div></li>`).join('')}</ul>
+    <p class="takeaway">${ico('info')} 醫師每次都要在患者的意願、身體狀態和看診時間之間取捨，護理師同時要顧候診區和針灸區。來針灸前請穿寬鬆的衣服、不要空腹；如果很累、很緊張或身體不舒服，請先告訴醫師或護理師。留針時不要任意改變姿勢，頭暈、噁心、冒冷汗要馬上說。也請準時報到；怕針可以直接告訴醫師。</p>
     <div class="row"><button class="btn" data-act="dstart">再看一次${SHIFT.name}</button>${otherShifts('d')}
       <button class="btn ghost" data-act="tutorial">換當護理師</button><button class="btn ghost" data-act="home">回到首頁</button></div>
     <p class="fine">遊戲內容僅供衛教參考，不能取代醫師的診斷與指示。</p></div>`;
@@ -1319,8 +2137,12 @@ function update() {
   if (D) { dUpdate(); return; }
   if (!S || S.screen !== 'game') return;
   $('#clock').textContent = fmt(S.t);
-  const [text, alert] = hintText(), h = $('#hint');
-  if (h.textContent !== text) { h.textContent = text; h.classList.toggle('alert', alert); }
+  const [text, alert] = hintText(), h = $('#hint'), ht = $('#hint-text'), hi = $('#hint-ico');
+  if (ht && ht.textContent !== text) {
+    ht.textContent = text;
+    h.classList.toggle('alert', alert);
+    if (hi) hi.innerHTML = ico(alert ? 'warn' : 'info');
+  }
   for (const el of document.querySelectorAll('[data-prog]')) {
     const p = S.ps[el.dataset.prog];
     el.style.width = Math.min(100, (S.t - p.from) / p.consult * 100) + '%';
