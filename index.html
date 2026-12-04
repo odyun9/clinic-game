@@ -2256,7 +2256,7 @@ function viewGame() {
       <span>${rp.st === 'toBed' ? `<b>${rp.n}</b>看完診了，針灸床都滿了` : `醫師正在幫 <b>${rp.n}</b> 看診（${rp.c}）`}</span></div>
       <div class="track"><i data-prog="${rp.i}"></i></div></div>`;
   } else if (S.doctor === 'room') {
-    roomHtml = `<div class="room"><div class="room-scene">${avatarSvg('doc', 'calm')}<span class="room-desk">${ico('desk', 'lg')}</span><span>醫師在診間，可以叫下一位。</span></div></div>`;
+    roomHtml = `<div class="room"><div class="room-scene">${avatarSvg('doc', 'calm')}<span class="room-desk">${ico('desk', 'lg')}</span><span>醫師在診間。</span></div></div>`;
   } else {
     roomHtml = `<div class="room away"><div class="room-scene"><span class="room-desk">${ico('arrow', 'lg')}</span><span>診間暫時沒有人。<span class="doc-route">${ico('acu')} 醫師移動至${BED_NAMES[S.doctor]}下針中</span></span></div></div>`;
   }
