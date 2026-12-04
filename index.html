@@ -1573,9 +1573,20 @@ function patchQs(p) {
       o: ['稍微忍一下，撐滿時間才能發揮藥效', '溫熱微癢可輕拍；頭暈起泡就先撕掉溫水擦', '抓一抓止癢，再用溫熱毛巾外敷會比較舒服'], a: 1,
       x: '藥效開始發揮時，皮膚出現溫熱、搔癢、刺感屬於正常反應，輕拍可以減輕。極少數人在貼完一天後或貼過幾次後才不舒服，一樣立即撕下、用棉棒沾溫水擦拭，下次回診時提醒護理人員。' },
     ...care,
-  ]).slice(0, 1);
+  ]).slice(0, 1).map(shuffleOpts);
 }
-const shuffle = (a) => a.slice().sort(() => Math.random() - 0.5);
+function shuffle(a) {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+function shuffleOpts(q) {
+  const order = shuffle(q.o.map((text, idx) => ({ text, ok: idx === q.a })));
+  return { ...q, o: order.map((x) => x.text), a: order.findIndex((x) => x.ok) };
+}
 
 let S = null, dirty = true, best = {}, toastTimer = 0, playerName = '';
 try { playerName = localStorage.getItem('clinic-name') || ''; } catch (e) {}
@@ -1640,7 +1651,7 @@ function newGame(secPerMin, tut) {
   const b = SHIFT.base, acuQ = shuffle(ACU_QUIZ), medQ = shuffle(MED_QUIZ);
   const ps = src.map((d, i) => {
     const appt = d.walkin ? undefined : b + slotAt(d.at, hard);
-    return { ...d, appt, i, st: 'coming', stars: {}, quiz: d.kind === 'med' ? medQ[i % medQ.length] : acuQ.pop(),
+    return { ...d, appt, i, st: 'coming', stars: {}, quiz: shuffleOpts(d.kind === 'med' ? medQ[i % medQ.length] : acuQ.pop()),
       arrive: d.arr !== undefined ? b + d.arr : d.walkin ? b + 6 + rnd(21) : late.has(i) ? appt + 1 + rnd(3) : appt - 2 - rnd(4),
       count: (d.needles || []).reduce((n, a) => n + a[1], 0), pcount: (d.patch || []).reduce((n, a) => n + a[1], 0) };
   });
@@ -1667,7 +1678,8 @@ function newGame(secPerMin, tut) {
       medList[1].westMed = true;
       // 避免該內科患者接著又重複抽到西藥間隔文字題
       if (medList[1].kind === 'med' && medList[1].quiz && medList[1].quiz.q.includes('西藥')) {
-        medList[1].quiz = MED_QUIZ.find((q) => !q.q.includes('西藥')) || medList[1].quiz;
+        const altQ = MED_QUIZ.find((q) => !q.q.includes('西藥'));
+        if (altQ) medList[1].quiz = shuffleOpts(altQ);
       }
     }
   }
@@ -1953,7 +1965,7 @@ const actions = {
     }
     requestAnimationFrame(() => { const el = $('.dialog .btn, .dialog .verdict'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
   },
-  rx(i) { const p = S.ps[i]; p.stars.pull = S.t - p.from <= GRACE; S.modal = { type: 'rx', i: Number(i) }; dirty = true; },
+  rx(i) { const p = S.ps[i]; p.stars.pull = S.t - p.from <= GRACE; openRxModal(i); dirty = true; },
   rxFix() {
     const m = S.modal, p = S.ps[m.i];
     if (!p || !p.rxMixup || p.rxFixed) return;
@@ -1986,11 +1998,16 @@ const actions = {
   leave() {
     const p = S.ps[S.modal.i];
     dirty = true;
-    if (p.med && !p.rxDone) { S.modal = { type: 'rx', i: p.i }; return; }
+    if (p.med && !p.rxDone) { openRxModal(p.i); return; }
     p.st = 'done'; S.modal = null; toast(talkTo(p) + (p.med ? ' 去櫃檯批價、領藥了' : ' 去櫃檯批價了'));
     endCheck();
   },
 };
+function openRxModal(i) {
+  const p = S.ps[i];
+  const nums = [p.rxNo + 1, p.rxNo, p.rxNo > 10 ? p.rxNo - 10 : p.rxNo + 10];
+  S.modal = { type: 'rx', i: Number(i), rxOpts: shuffle(nums), westOrder: shuffle([1, 0, 2]) };
+}
 
 // 防止手機滑動捲動頁面時誤觸下針（dmiss）；並驅動長按棉球止血的流暢進度條
 let dragOrigin = null, dragged = false;
@@ -2358,12 +2375,18 @@ function viewModal() {
     </div></div>`;
   }
   if (m.type === 'rx') {
-    // 錯誤選項：號碼加 1，以及號碼差 10（號碼小於等於 10 時改成加 10，避免出現負數或 0）
-    const nums = [p.rxNo + 1, p.rxNo, p.rxNo > 10 ? p.rxNo - 10 : p.rxNo + 10], opts = nums.map((_, k) => nums[(k + p.i) % 3]);
+    // 錯誤選項：號碼加 1，以及號碼差 10（號碼小於等於 10 時改成加 10，避免出現負數或 0），每次開啟隨機打亂順序
+    const opts = m.rxOpts || [p.rxNo + 1, p.rxNo, p.rxNo > 10 ? p.rxNo - 10 : p.rxNo + 10];
+    const westOrder = m.westOrder || [1, 0, 2];
     const showName = (p.rxMixup && !p.rxFixed) ? p.mixSurname + '○○' : p.s + '○○';
     const needWest = p.westMed && !p.westDone;
     const needFix = p.rxMixup && !p.rxFixed;
     const whoLabel = p.child ? '家長' : '他';
+    const westBtns = {
+      1: `<button class="opt" data-act="rxWest" data-v="1">貼上「與西藥間隔 1–2 小時」提醒貼紙</button>`,
+      0: `<button class="opt" data-act="rxWest" data-v="0">告訴${whoLabel}「一起配水吃比較不會忘記」</button>`,
+      2: `<button class="opt" data-act="rxWest" data-v="2">告訴${whoLabel}「吃中藥先把西藥全部停掉」</button>`,
+    };
     return `<div class="veil"><div class="dialog" role="dialog" aria-label="確認領藥號">
       <div class="dialog-head">${avatarSvg(p, needFix ? 'warn' : 'happy')}<div><h3>確認領藥號碼</h3><p class="fine">核對姓名與藥單號碼，再請${whoLabel}去櫃檯批價</p></div></div>
       ${sayBox(p, needWest
@@ -2388,9 +2411,7 @@ function viewModal() {
       ${needWest ? `<section class="rx-section west">
           <span class="step-pill amber">${ico('med')}步驟 1／2・先回答西藥間隔問題</span>
           <div class="opts">
-            <button class="opt" data-act="rxWest" data-v="1">${ico('check')}貼上「與西藥間隔 1–2 小時」提醒貼紙</button>
-            <button class="opt" data-act="rxWest" data-v="0">告訴${whoLabel}「一起配水吃比較不會忘記」</button>
-            <button class="opt" data-act="rxWest" data-v="2">告訴${whoLabel}「吃中藥先把西藥全部停掉」</button>
+            ${westOrder.map((k) => westBtns[k]).join('')}
           </div>
         </section>`
         : `${p.westDone ? `<div class="edu-card ${m.westAns === 1 ? 'good' : ''}">${eduSvg('西藥')}<div class="edu-body"><span class="verdict ${m.westAns === 1 ? 'good' : 'bad'}">${m.westAns === 1 ? '貼心提醒！已貼上間隔貼紙。' : '要提醒間隔 1–2 小時，且別自行停西藥。'}</span><span>中西藥建議間隔 1–2 小時服用，並讓醫師知道正在吃的藥。</span></div></div>` : ''}
@@ -2705,7 +2726,7 @@ Object.assign(actions, {
     if (!pool.length) { D.askedPatch = []; pool = PATCH_Q.map((_, idx) => idx); }
     const pickIdx = pool[Math.floor(Math.random() * pool.length)];
     D.askedPatch.push(pickIdx);
-    c.pq = { q: PATCH_Q[pickIdx], ans: null };
+    c.pq = { q: shuffleOpts(PATCH_Q[pickIdx]), ans: null };
     D.phase = 'pitch'; dirty = true; window.scrollTo(0, 0);
   },
   dpans(k) {
@@ -2740,7 +2761,11 @@ Object.assign(actions, {
   },
   dmiss() { D.cur.miss++; D.t += MISS_MIN; toast('沒有對準穴位，重新定位多花 ' + MISS_MIN + ' 分鐘。'); dirty = true; },
   noop() {},
-  dneedled() { D.phase = 'count'; dirty = true; window.scrollTo(0, 0); },
+  dneedled() {
+    const total = dTotal();
+    D.cur.countOpts = shuffle([total, total + 1, total > 1 ? total - 1 : total + 2]);
+    D.phase = 'count'; dirty = true; window.scrollTo(0, 0);
+  },
   dcount(v) { if (D.cur.miscount === null) { D.cur.miscount = Number(v) !== dTotal(); if (D.cur.miscount) D.t += RECOUNT_MIN; else unlockCard('needle_count'); dirty = true; } },
   ddone() { dFinish(); },
 });
@@ -2839,7 +2864,7 @@ function viewDoctor() {
       <p class="note">處理暈針花了 ${FAINT_MIN} 分鐘，這次針灸也沒有完成。候診的患者都被耽誤了。</p>
       <button class="btn" data-act="ddone">患者恢復了，回診間</button>`;
   } else {
-    const total = dTotal(), opts = [total, total + 1, total > 1 ? total - 1 : total + 2], order = opts.map((_, k) => opts[(k + D.i) % 3]);
+    const total = dTotal(), order = c.countOpts || [total, total + 1, total > 1 ? total - 1 : total + 2];
     const done = c.miscount !== null;
     body = `<h2>${ico('acu')} 核對針數</h2>
       <p>下完針，要把總針數告訴護理師，拔針的時候才對得上。</p>
