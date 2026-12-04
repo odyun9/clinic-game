@@ -2798,7 +2798,7 @@ function viewDoctor() {
       <div class="toggles ${PATCH ? 'three' : ''}">
         <button class="toggle" data-act="dtoggle" data-v="acu" aria-pressed="${c.acu}"><span class="toggle-ico">${ico('acu', 'lg')}</span>針灸<small>${c.acu ? '要針' : '不針'}</small></button>
         <button class="toggle" data-act="dtoggle" data-v="med" aria-pressed="${c.med}"><span class="toggle-ico">${ico('med', 'lg')}</span>開藥<small>${c.med ? '要開' : '不開'}</small></button>
-        ${PATCH ? `<button class="toggle" data-act="dtoggle" data-v="patch" aria-pressed="${c.patch}"><span class="toggle-ico">${ico('patch', 'lg')}</span>${PATCH.name}<small>${c.patchOK ? '患者同意' : c.patch ? '要建議' : '自費，不建議'}</small></button>` : ''}
+        ${PATCH ? `<button class="toggle" data-act="dtoggle" data-v="patch" aria-pressed="${c.patch}"><span class="toggle-ico">${ico('patch', 'lg')}</span>${PATCH.name}<small>${c.patchOK ? '患者同意' : c.patch ? '敷貼' : '不貼'}</small></button>` : ''}
       </div>
       ${!c.told ? `<button class="btn" data-act="dtell">告訴患者這個安排</button>`
         : `<p class="say">${line}</p><p class="note">${note} 想調整的話，直接改上面的選擇。</p>
